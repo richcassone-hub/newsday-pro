@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Newsday Pro v2.14</title>
+<title>Newsday Pro v2.16</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2714%27 fill=%27%23132033%27 stroke=%27%2336506f%27 stroke-width=%274%27/%3E%3Crect x=%2714%27 y=%2715%27 width=%2736%27 height=%275%27 rx=%272.5%27 fill=%27%234ea1ff%27/%3E%3Crect x=%2714%27 y=%2729%27 width=%2736%27 height=%275%27 rx=%272.5%27 fill=%27%23d7e4f3%27/%3E%3Crect x=%2714%27 y=%2743%27 width=%2728%27 height=%275%27 rx=%272.5%27 fill=%27%238193a7%27/%3E%3Ccircle cx=%2751%27 cy=%2749%27 r=%275%27 fill=%27%23ff6670%27/%3E%3C/svg%3E">
 <style>
 :root{
@@ -73,7 +73,6 @@ textarea{resize:vertical;line-height:1.42;font-size:var(--content-size)}
 .stack{display:flex;flex-direction:column;gap:7px;padding-bottom:30px}
 .card{border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .card.active{border-color:var(--accent);box-shadow:0 0 0 1px rgba(78,161,255,.24)}
-.card.locked{border-color:#7b8796;background:#10151c}.card.locked>.card-head{background:#1a2028}
 .card.completed{border-color:#d78a8f;background:#2a171a}.card.completed>.card-head{background:#3a1d22}.card.completed .title,.card.completed .meta,.card.completed .newscast-total{color:#f2b8bc}
 .card-head{display:flex;align-items:center;gap:5px;padding:5px 6px;background:#162131;border-radius:9px 9px 0 0;min-height:34px;-webkit-user-select:none;user-select:none}
 .card.collapsed>.card-head{border-radius:9px}
@@ -204,7 +203,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><span class="logo"></span><strong>Newsday Pro <span class="version">v2.14</span></strong></div>
+  <div class="brand"><span class="logo"></span><strong>Newsday Pro <span class="version">v2.16</span></strong></div>
   <select id="newsdaySelect" class="newsday-name" aria-label="Current Newsday"></select>
   <input id="importFile" type="file" accept=".newsday,.json,application/json" hidden>
   <span class="spacer"></span>
@@ -233,7 +232,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
   <div class="modal" style="width:min(430px,92vw)">
     <div class="row"><h3 style="flex:1">About Newsday</h3><button id="closeAbout">Close</button></div>
     <div style="line-height:1.55">
-      <p><strong>Newsday Pro</strong><br>Version 2.14</p>
+      <p><strong>Newsday Pro</strong><br>Version 2.16</p>
       <p>A browser-based news writing, audio playback, and story assembly tool.</p>
       <p>Created by Rich Cassone<br>Built with ChatGPT</p>
       <p>© 2026</p>
@@ -492,13 +491,13 @@ function recordingFilename(){
 }
 function downloadBlob(blob,name){const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 
-function newArticle(){return{id:uuid(),title:"Untitled Article",url:"",text:"",audio:[],collapsed:false,locked:false,completed:false,pinned:false}}
+function newArticle(){return{id:uuid(),title:"Untitled Article",url:"",text:"",audio:[],collapsed:false,completed:false,pinned:false}}
 function nextCastName(){
  let n=1, used=new Set(state.newscasts.map(x=>x.name.toLowerCase()));
  while(used.has(`story ${n}`))n++;
  return `Story ${n}`;
 }
-function newCast(){return{id:uuid(),name:nextCastName(),collapsed:false,editing:false,locked:false,completed:false,intro:"",lockout:"",items:[]}}
+function newCast(){return{id:uuid(),name:nextCastName(),collapsed:false,editing:false,completed:false,intro:"",lockout:"",items:[]}}
 function newState(){return{id:uuid(),name:today(),wpm:180,fontSize:16,articles:[],newscasts:[],activeNewscastId:null,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}}
 function ensureValidActiveNewscast(preferredId=null){
  const preferred=preferredId&&state.newscasts.find(n=>n.id===preferredId&&!n.completed);
@@ -513,8 +512,8 @@ function normalize(x){
  const s=newState();
  if(!x||typeof x!=="object")return s;
  s.id=x.id||uuid();s.name=(x.name||today()).trim()||today();s.wpm=clamp(+x.wpm||180,30,800);s.fontSize=clamp(+x.fontSize||16,11,28);
- s.articles=Array.isArray(x.articles)?x.articles.map(a=>({id:a.id||uuid(),title:(a.title||"Untitled Article").trim()||"Untitled Article",url:a.url||"",text:a.text||"",collapsed:!!a.collapsed,locked:!!a.locked||!!a.completed,completed:!!a.completed,pinned:!!a.pinned,audio:Array.isArray(a.audio)?a.audio.map(normalizeAudio):[]})):[];
- s.newscasts=Array.isArray(x.newscasts)?x.newscasts.map((n,i)=>({id:n.id||uuid(),name:(n.name||`Story ${i+1}`).trim()||`Story ${i+1}`,collapsed:!!n.collapsed,editing:false,locked:!!n.locked||!!n.completed,completed:!!n.completed,intro:n.intro||"",lockout:n.lockout||"",items:Array.isArray(n.items)?n.items.map(it=>({id:it.id||uuid(),title:(it.title||"Untitled Article").trim()||"Untitled Article",text:it.text||"",audio:Array.isArray(it.audio)?it.audio.map(normalizeAudio):[],editing:false})):[]})):[];
+ s.articles=Array.isArray(x.articles)?x.articles.map(a=>({id:a.id||uuid(),title:(a.title||"Untitled Article").trim()||"Untitled Article",url:a.url||"",text:a.text||"",collapsed:!!a.collapsed,completed:!!a.completed,pinned:!!a.pinned,audio:Array.isArray(a.audio)?a.audio.map(normalizeAudio):[]})):[];
+ s.newscasts=Array.isArray(x.newscasts)?x.newscasts.map((n,i)=>({id:n.id||uuid(),name:(n.name||`Story ${i+1}`).trim()||`Story ${i+1}`,collapsed:!!n.collapsed,editing:false,completed:!!n.completed,intro:n.intro||"",lockout:n.lockout||"",items:Array.isArray(n.items)?n.items.map(it=>({id:it.id||uuid(),title:(it.title||"Untitled Article").trim()||"Untitled Article",text:it.text||"",audio:Array.isArray(it.audio)?it.audio.map(normalizeAudio):[],editing:false})):[]})):[];
  s.activeNewscastId=x.activeNewscastId&&s.newscasts.some(n=>n.id===x.activeNewscastId&&!n.completed)?x.activeNewscastId:(s.newscasts.find(n=>!n.completed)?.id||null);
  const open=s.newscasts.find(n=>!n.collapsed);
  s.newscasts.forEach(n=>n.collapsed=open?n.id!==open.id:true);
@@ -539,7 +538,7 @@ function renderNewsdayMenu(){
  const docs=orderedNewsdays();sel.innerHTML="";
  docs.forEach(doc=>{const o=document.createElement("option");o.value=doc.id;o.textContent=doc.name||today();sel.appendChild(o)});
  const sep=document.createElement("option");sep.disabled=true;sep.textContent="──────────";sel.appendChild(sep);
- [["__new","New..."],["__import","Import..."],["__archive","Archive Current..."],["__clear","Clear Current..."],["__close","Close Current"],["__duplicate","Duplicate Current..."],["__rename","Rename Current..."]].forEach(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;sel.appendChild(o)});
+ [["__new","New..."],["__import","Import..."],["__archive","Archive Current..."],["__clear","Clear Current..."],["__close","Close Current"],["__closeAll","Close All..."],["__duplicate","Duplicate Current..."],["__rename","Rename Current..."]].forEach(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;sel.appendChild(o)});
  sel.value=state.id;
 }
 function promptNewsdayName(message,initial=""){
@@ -557,6 +556,17 @@ function finishCloseCurrentNewsday(){
  const docs=orderedNewsdays(),index=docs.findIndex(x=>x.id===state.id),map=library();delete map[state.id];saveLibrary(map);
  const remaining=orderedNewsdays();if(remaining.length){const next=remaining[Math.min(index,remaining.length-1)];selectNewsday(next.id)}else{state=newState();state.name=today();saveCurrent();render()}
 }
+function archiveAllNewsdays(){
+ saveCurrent();
+ const docs=orderedNewsdays();
+ docs.forEach((doc,i)=>setTimeout(()=>downloadBlob(new Blob([JSON.stringify(doc,null,2)],{type:"application/json"}),archiveFilename(doc.name)),i*120));
+ toast(`${docs.length} Newsday${docs.length===1?"":"s"} archived`);
+}
+function finishCloseAllNewsdays(){
+ stopActiveAudio();clearRecording();saveLibrary({});
+ const name=promptNewsdayName("New Newsday name:",today())||today();
+ state=newState();state.name=name;saveCurrent();render();
+}
 let newsdayActionPending=null;
 function cancelNewsdayAction(){
  newsdayActionPending=null;
@@ -565,15 +575,16 @@ function cancelNewsdayAction(){
 }
 function openNewsdayAction(mode){
  newsdayActionPending=mode;
- const clearing=mode==="clear";
- $("closeNewsdayTitle").textContent=clearing?"Archive before clearing?":"Archive before closing?";
- $("closeNewsdayDescription").textContent=clearing?"Archive downloads the current Newsday as a .newsday file before its articles and story items are cleared.":"Archive downloads the current Newsday as a .newsday file before it is closed.";
+ const clearing=mode==="clear",closingAll=mode==="closeAll";
+ $("closeNewsdayTitle").textContent=clearing?"Archive before clearing?":closingAll?"Archive before closing all?":"Archive before closing?";
+ $("closeNewsdayDescription").textContent=clearing?"Archive downloads the current Newsday as a .newsday file before its articles and story items are cleared.":closingAll?"Archive downloads a separate .newsday file for every open Newsday before they are closed.":"Archive downloads the current Newsday as a .newsday file before it is closed.";
  $("closeNewsdayAnyway").textContent=clearing?"Clear Anyway":"Close Anyway";
- $("closeNewsdayArchive").textContent=clearing?"Archive and Clear":"Archive and Close";
+ $("closeNewsdayArchive").textContent=clearing?"Archive and Clear":closingAll?"Archive and Close All":"Archive and Close";
  $("closeNewsdayModal").classList.add("open");
  requestAnimationFrame(()=>$(("closeNewsdayCancel")).focus());
 }
 function closeCurrentNewsday(){openNewsdayAction("close")}
+function closeAllNewsdays(){openNewsdayAction("closeAll")}
 function clearCurrentNewsday(){openNewsdayAction("clear")}
 async function finishClearCurrentNewsday(){
  stopActiveAudio();clearRecording();
@@ -581,7 +592,8 @@ async function finishClearCurrentNewsday(){
  state.articles.forEach(a=>(a.audio||[]).forEach(x=>blobIds.push(x.blobId)));
  state.newscasts.forEach(n=>(n.items||[]).forEach(it=>(it.audio||[]).forEach(x=>blobIds.push(x.blobId))));
  state.articles=[];
- state.newscasts.forEach(n=>{n.items=[];n.editing=false});
+ state.newscasts.forEach(n=>{n.items=[];n.completed=false;n.collapsed=true;n.editing=false});
+ state.activeNewscastId=state.newscasts[0]?.id||null;
  clearSearch();
  saveCurrent();render();
  const stillReferenced=new Set();
@@ -646,8 +658,8 @@ function render(){
 function makeHandle(type,id,parentId=null){
  let h=document.createElement("div");h.className="handle";h.textContent="⋮⋮";h.title="Drag";
  const article=type==="article"?state.articles.find(a=>a.id===id):null;
- const blocked=searchActive()||(type==="cast-item"&&state.newscasts.find(n=>n.id===parentId)?.locked);
- if(blocked){h.style.opacity=".35";h.style.cursor="default";h.title=searchActive()?"Reordering disabled while searching":"Story locked";}
+ const blocked=searchActive()||(type==="cast-item"&&state.newscasts.find(n=>n.id===parentId)?.completed);
+ if(blocked){h.style.opacity=".35";h.style.cursor="default";h.title=searchActive()?"Reordering disabled while searching":"Story completed";}
  h.addEventListener("click",e=>e.stopPropagation());
  h.addEventListener("pointerdown",e=>{if(!blocked)beginPointerDrag(e,type,id,parentId,h.closest(".card,.cast-item"))});
  return h;
@@ -690,7 +702,7 @@ function pointerDragMove(e){
    const castItems=el.closest(".cast-items");
    if(castItems){
      const cast=castItems.closest("[data-cast-id]");if(!cast)return;
-     const nc=state.newscasts.find(n=>n.id===cast.dataset.castId);if(nc?.locked||nc?.completed)return;
+     const nc=state.newscasts.find(n=>n.id===cast.dataset.castId);if(nc?.completed)return;
      placePlaceholder(castItems,e.clientY,".cast-item");
      drag.targetType="cast-item";drag.targetParentId=cast.dataset.castId;return;
    }
@@ -704,7 +716,7 @@ function pointerDragMove(e){
  if(drag.type==="cast-item"){
    const castItems=el.closest(".cast-items");const cast=castItems?.closest("[data-cast-id]");
    const nc=state.newscasts.find(n=>n.id===drag.parentId);
-   if(!nc?.locked&&castItems&&cast?.dataset.castId===drag.parentId){placePlaceholder(castItems,e.clientY,".cast-item");drag.targetType="cast-item";drag.targetParentId=drag.parentId}
+   if(!nc?.completed&&castItems&&cast?.dataset.castId===drag.parentId){placePlaceholder(castItems,e.clientY,".cast-item");drag.targetType="cast-item";drag.targetParentId=drag.parentId}
  }
 }
 function placePlaceholder(container,y,selector){
@@ -811,15 +823,27 @@ function moveIn(list,id,beforeId){
  let [item]=list.splice(from,1);let idx=beforeId?list.findIndex(x=>x.id===beforeId):list.length;if(idx<0)idx=list.length;list.splice(idx,0,item);
 }
 function insertArticleCopy(nc,a,beforeId=null){
- if(!nc||nc.locked||nc.completed||a.completed)return;
+ if(!nc||nc.completed||a.completed)return;
  let item={id:uuid(),title:a.title||"Untitled Article",text:a.text||"",audio:clone(a.audio||[]),editing:false};
  let idx=beforeId?nc.items.findIndex(x=>x.id===beforeId):nc.items.length;if(idx<0)idx=nc.items.length;nc.items.splice(idx,0,item);state.activeNewscastId=nc.id;
  state.newscasts.forEach(x=>x.collapsed=x.id!==nc.id);
  requestAnimationFrame(()=>document.querySelector(`[data-item-id="${item.id}"]`)?.classList.add("flash"));
 }
+function createStoryFromArticle(a){
+ if(!a||a.completed)return;
+ state.newscasts.forEach(x=>{x.collapsed=true;x.editing=false;x.items.forEach(y=>y.editing=false)});
+ const nc=newCast();
+ nc.name=(a.title||"Untitled Article").trim()||"Untitled Article";
+ nc.collapsed=false;
+ nc.items.push({id:uuid(),title:a.title||"Untitled Article",text:a.text||"",audio:clone(a.audio||[]),editing:false});
+ state.newscasts.unshift(nc);
+ state.activeNewscastId=nc.id;
+ render();
+ requestAnimationFrame(()=>document.querySelector(`[data-cast-id="${nc.id}"]`)?.scrollIntoView({block:"nearest",behavior:"auto"}));
+}
 
 function insertCastItemCopy(nc,it){
- if(!nc||nc.locked||nc.completed||!it)return;
+ if(!nc||nc.completed||!it)return;
  const item={
    id:uuid(),
    title:it.title||"Untitled Article",
@@ -847,20 +871,20 @@ function moveItemToTop(list,id){
  const [item]=list.splice(i,1);list.unshift(item);
 }
 function killArticle(a){
- a.completed=true;a.locked=true;a.collapsed=true;a.pinned=false;moveItemToEnd(state.articles,a.id);render();
+ a.completed=true;a.collapsed=true;a.pinned=false;moveItemToEnd(state.articles,a.id);render();
 }
 function restoreArticle(a){
- a.completed=false;a.locked=false;a.collapsed=true;moveItemToTop(state.articles,a.id);render();
+ a.completed=false;a.collapsed=true;moveItemToTop(state.articles,a.id);render();
 }
 function completeNewscast(nc){
  const wasActive=state.activeNewscastId===nc.id;
- nc.completed=true;nc.locked=true;nc.collapsed=true;nc.editing=false;nc.items.forEach(x=>x.editing=false);
+ nc.completed=true;nc.collapsed=true;nc.editing=false;nc.items.forEach(x=>x.editing=false);
  moveItemToEnd(state.newscasts,nc.id);
  if(wasActive)ensureValidActiveNewscast();
  render();
 }
 function restoreNewscast(nc){
- nc.completed=false;nc.locked=false;nc.collapsed=true;nc.editing=false;nc.items.forEach(x=>x.editing=false);
+ nc.completed=false;nc.collapsed=true;nc.editing=false;nc.items.forEach(x=>x.editing=false);
  moveItemToTop(state.newscasts,nc.id);
  ensureValidActiveNewscast();
  render();
@@ -897,22 +921,22 @@ function renderArticles(){
  ordered.forEach((a)=>{
   if(!a.completed&&!a.pinned&&!dividerInserted){const div=document.createElement("div");div.className="pin-divider";div.dataset.pinDivider="true";stack.appendChild(div);dividerInserted=true}
   if(a.completed&&!killLabelInserted){const label=document.createElement("div");label.className="pin-section-label";label.textContent="Killed";label.dataset.killSection="true";stack.appendChild(label);killLabelInserted=true}
-  let c=document.createElement("article");c.className="card "+(a.collapsed?"collapsed ":"")+(a.locked?"locked ":"")+(a.completed?"completed":"");c.dataset.articleId=a.id;
+  let c=document.createElement("article");c.className="card "+(a.collapsed?"collapsed ":"")+(a.completed?"completed":"");c.dataset.articleId=a.id;
   let head=document.createElement("div");head.className="card-head";
   let h=makeHandle("article",a.id),title=document.createElement("div");title.className="title"+(a.audio?.length?" has-audio":"");title.textContent=a.title;
   let m=document.createElement("div");m.className="meta";m.textContent=combinedTime(a.text,a.audio);
   let pin=document.createElement("button");pin.className="pin-btn"+(a.pinned?" active":"");pin.innerHTML=a.pinned?ICON_PIN_ACTIVE:ICON_PIN;pin.title=a.pinned?"Unpin article":"Pin article to top";pin.setAttribute("aria-label",pin.title);pin.disabled=a.completed;pin.onclick=e=>{e.stopPropagation();if(a.completed)return;setArticlePinnedByIcon(a)};
-  let send=document.createElement("button");send.className="icon send";send.title="Send to active story";send.innerHTML=ICON_ARROW_RIGHT;send.disabled=!state.activeNewscastId||a.completed;send.onclick=e=>{e.stopPropagation();if(a.completed)return;let nc=state.newscasts.find(n=>n.id===state.activeNewscastId);if(!nc)return alert("Create or select a story first.");if(nc.locked||nc.completed)return alert("The active story is locked or completed.");insertArticleCopy(nc,a);render();toast(`Sent to ${nc.name}`)};
-  let lock=document.createElement("button");lock.className="icon";lock.innerHTML=a.locked?ICON_LOCKED:ICON_UNLOCKED;lock.title=a.locked?"Unlock article":"Lock article";lock.setAttribute("aria-label",lock.title);lock.disabled=a.completed;lock.onclick=e=>{e.stopPropagation();if(a.completed)return;a.locked=!a.locked;render()};
+  let send=document.createElement("button");send.className="icon send";send.title="Send to active story";send.innerHTML=ICON_ARROW_RIGHT;send.disabled=!state.activeNewscastId||a.completed;send.onclick=e=>{e.stopPropagation();if(a.completed)return;let nc=state.newscasts.find(n=>n.id===state.activeNewscastId);if(!nc)return alert("Create or select a story first.");if(nc.completed)return alert("The active story is completed.");insertArticleCopy(nc,a);render();toast(`Sent to ${nc.name}`)};
+  let createStory=document.createElement("button");createStory.className="icon";createStory.title="Create new story from article";createStory.setAttribute("aria-label",createStory.title);createStory.innerHTML=ICON_NEW_STORY;createStory.disabled=a.completed;createStory.onclick=e=>{e.stopPropagation();createStoryFromArticle(a)};
   let del=document.createElement("button");del.className="icon danger audio-delete";del.textContent=a.completed?"↺":"×";del.title=a.completed?"Restore":"Kill";del.setAttribute("aria-label",del.title);del.onclick=e=>{e.stopPropagation();a.completed?restoreArticle(a):killArticle(a)};
-  head.append(h,title,m,pin,send,lock,del);
+  head.append(h,title,m,pin,send,createStory,del);
   head.onclick=e=>{if(e.target.closest("button,.handle"))return;a.collapsed=!a.collapsed;render()};
 
   let body=document.createElement("div");body.className="card-body";
   body.innerHTML=`<label>Title</label><input class="a-title" type="text"><label>URL</label><div class="urlrow"><input class="a-url" type="url"><button class="open-url">Open</button></div><label>Text</label><textarea class="article-text"></textarea><div class="bottom-row"><div class="stats a-stats"></div><button class="complete-btn"></button></div>`;
   let ti=body.querySelector(".a-title"),ui=body.querySelector(".a-url"),ta=body.querySelector("textarea"),st=body.querySelector(".a-stats"),open=body.querySelector(".open-url"),complete=body.querySelector(".complete-btn");
   ti.value=a.title;ui.value=a.url;ta.value=a.text;st.textContent=stats(a.text,a.audio);
-  ti.disabled=a.locked;ui.disabled=a.locked;ta.disabled=a.locked;
+  ti.disabled=a.completed;ui.disabled=a.completed;ta.disabled=a.completed;
   const updateOpen=()=>open.disabled=!safeUrl(ui.value);updateOpen();
   ti.oninput=()=>{a.title=ti.value||"Untitled Article";afterNativeEdit(ti,()=>{title.textContent=a.title;saveCurrent()})};
   ti.onblur=()=>{a.title=ti.value.trim()||"Untitled Article";ti.value=a.title;title.textContent=a.title;saveCurrent()};
@@ -925,14 +949,14 @@ function renderArticles(){
   const audioHead=document.createElement("div");audioHead.className="audio-head";
   const audioTitle=document.createElement("strong");audioTitle.textContent=`Audio (${a.audio.length})`;
   const audioSpacer=document.createElement("span");audioSpacer.className="spacer";
-  const addAudio=document.createElement("button");addAudio.className="audio-add";addAudio.textContent="+ Audio";addAudio.disabled=a.locked;
+  const addAudio=document.createElement("button");addAudio.className="audio-add";addAudio.textContent="+ Audio";addAudio.disabled=a.completed;
   const audioFile=document.createElement("input");audioFile.type="file";audioFile.accept="audio/*,.mp3,.wav,.m4a,.aac";audioFile.multiple=true;audioFile.hidden=true;
   addAudio.onclick=()=>audioFile.click();
   audioFile.onchange=async()=>{const files=[...audioFile.files];audioFile.value="";for(const file of files){try{const blobId=uuid();const duration=await readAudioDuration(file);await putAudioBlob(blobId,file);a.audio.push({id:uuid(),blobId,name:file.name.replace(/\.[^.]+$/,"")||"Audio clip",duration})}catch(err){alert(`Could not add ${file.name}: ${err.message}`)}}render()};
   audioHead.append(audioTitle,audioSpacer,addAudio,audioFile);audioSection.appendChild(audioHead);
   const audioList=document.createElement("div");audioList.className="audio-list";
   if(!a.audio.length){const empty=document.createElement("div");empty.className="audio-empty";empty.textContent="No audio attached.";audioList.appendChild(empty)}
-  a.audio.forEach(clip=>audioList.appendChild(makeAudioTile(clip,a.audio,{editable:!a.locked,onChange:()=>{st.textContent=stats(a.text,a.audio);m.textContent=combinedTime(a.text,a.audio);audioTitle.textContent=`Audio (${a.audio.length})`;saveCurrent()}})));
+  a.audio.forEach(clip=>audioList.appendChild(makeAudioTile(clip,a.audio,{editable:!a.completed,onChange:()=>{st.textContent=stats(a.text,a.audio);m.textContent=combinedTime(a.text,a.audio);audioTitle.textContent=`Audio (${a.audio.length})`;saveCurrent()}})));
   audioSection.appendChild(audioList);body.insertBefore(audioSection,body.querySelector(".bottom-row"));
 
   complete.textContent="Delete";
@@ -953,7 +977,6 @@ function duplicateNewscast(nc){
  copy.name=(nc.name||"Story")+" Copy";
  copy.collapsed=false;
  copy.editing=false;
- copy.locked=false;
  copy.completed=false;
  copy.items=(copy.items||[]).map(it=>({...it,id:uuid(),editing:false}));
  state.newscasts.forEach(x=>{x.collapsed=true;x.editing=false;x.items.forEach(y=>y.editing=false)});
@@ -967,12 +990,12 @@ const ICON_COLLAPSE_ALL=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hi
 const ICON_EXPAND_ALL=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m7 5 5 5 5-5M7 19l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_DUPLICATE=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="8" y="8" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ICON_PENCIL=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M4 16.5V20h3.5L18.8 8.7l-3.5-3.5L4 16.5Zm16.7-10.6a1 1 0 0 0 0-1.4l-1.2-1.2a1 1 0 0 0-1.4 0l-1.4 1.4 3.5 3.5 1.5-1.3Z"/></svg>`;
+const ICON_TRASH=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_CHECK=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/></svg>`;
 const ICON_PIN=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h6l-.7 5 2.7 2.7H7l2.7-2.7-.7-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12.2v7.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const ICON_PIN_ACTIVE=ICON_PIN;
 const ICON_ARROW_RIGHT=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const ICON_LOCKED=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-const ICON_UNLOCKED=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 10V7.5a3.5 3.5 0 0 1 6.7-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const ICON_NEW_STORY=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20H6zM14 3.5V8h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11v6M9 14h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 function renderCasts(){
  const q=searchTerms();
  const activeNc=q?state.newscasts.find(n=>n.id===state.activeNewscastId&&!n.completed):null;
@@ -994,7 +1017,7 @@ function renderCasts(){
   if(nc.completed&&!completedHeaderInserted){
     const label=document.createElement("div");label.className="pin-section-label";label.textContent="Completed";label.dataset.completedCastHeader="true";stack.appendChild(label);completedHeaderInserted=true;
   }
-  let c=document.createElement("section");c.className="card "+(nc.collapsed?"collapsed ":"")+(state.activeNewscastId===nc.id?"active ":"")+(nc.locked?"locked ":"")+(nc.completed?"completed":"");c.dataset.castId=nc.id;
+  let c=document.createElement("section");c.className="card "+(nc.collapsed?"collapsed ":"")+(state.activeNewscastId===nc.id?"active ":"")+(nc.completed?"completed":"");c.dataset.castId=nc.id;
   c.onclick=()=>{if(searchActive()||nc.completed)return;state.activeNewscastId=nc.id;saveCurrent();document.querySelectorAll("[data-cast-id]").forEach(x=>x.classList.toggle("active",x.dataset.castId===nc.id));document.querySelectorAll(".send").forEach(b=>b.disabled=!state.activeNewscastId)};
   let head=document.createElement("div");head.className="card-head";
   let h=makeHandle("newscast",nc.id),name=document.createElement("div");name.className="title"+(castAudioSeconds(nc)>0?" has-audio":"");name.textContent=nc.name;
@@ -1004,12 +1027,9 @@ function renderCasts(){
 
   let duplicate=document.createElement("button");duplicate.className="icon";duplicate.innerHTML=ICON_DUPLICATE;duplicate.title="Duplicate story";duplicate.setAttribute("aria-label","Duplicate story");duplicate.onclick=e=>{e.stopPropagation();duplicateNewscast(nc)};
 
-  let lock=document.createElement("button");lock.className="icon";lock.innerHTML=nc.locked?ICON_LOCKED:ICON_UNLOCKED;lock.title=nc.locked?"Unlock story":"Lock story";lock.setAttribute("aria-label",lock.title);lock.disabled=nc.completed;lock.onclick=e=>{e.stopPropagation();if(nc.completed)return;nc.locked=!nc.locked;nc.editing=false;nc.items.forEach(x=>x.editing=false);render()};
-
-  let edit=document.createElement("button");edit.className="icon";edit.innerHTML=nc.editing?ICON_CHECK:ICON_PENCIL;edit.title=nc.editing?"Finish editing":"Edit";edit.setAttribute("aria-label",edit.title);edit.disabled=nc.locked;
+  let edit=document.createElement("button");edit.className="icon";edit.innerHTML=nc.editing?ICON_CHECK:ICON_PENCIL;edit.title=nc.editing?"Finish editing":"Edit";edit.setAttribute("aria-label",edit.title);edit.disabled=nc.completed;
   edit.onclick=e=>{
     e.stopPropagation();
-    if(nc.locked)return;
     state.newscasts.forEach(x=>{if(x.id!==nc.id){x.collapsed=true;x.editing=false;x.items.forEach(y=>y.editing=false)}});
     nc.collapsed=false;if(!searchActive()&&!nc.completed)state.activeNewscastId=nc.id;nc.editing=!nc.editing;
     if(!nc.editing)nc.name=nc.name.trim()||"Story";
@@ -1018,7 +1038,7 @@ function renderCasts(){
 
   let del=document.createElement("button");del.className="icon danger audio-delete";del.textContent=nc.completed?"↺":"×";del.title=nc.completed?"Restore":"Complete";del.setAttribute("aria-label",del.title);del.onclick=e=>{e.stopPropagation();nc.completed?restoreNewscast(nc):completeNewscast(nc)};
 
-  head.append(h,name,meta,copy,duplicate,lock,edit,del);
+  head.append(h,name,meta,copy,duplicate,edit,del);
   head.onclick=e=>{
     if(e.target.closest("button,.handle"))return;
     if(nc.collapsed){
@@ -1035,7 +1055,7 @@ function renderCasts(){
   };
 
   let body=document.createElement("div");body.className="card-body";
-  if(nc.editing&&!nc.locked){
+  if(nc.editing&&!nc.completed){
     let lab=document.createElement("label");lab.textContent="Story name";
     let inp=document.createElement("input");inp.value=nc.name;
     const original=nc.name;
@@ -1048,8 +1068,8 @@ function renderCasts(){
   }
 
   let introLabel=document.createElement("label");introLabel.textContent="Intro";body.appendChild(introLabel);
-  if(nc.editing&&!nc.locked){
-    let ta=document.createElement("textarea");ta.value=nc.intro;ta.oninput=()=>{nc.intro=ta.value;afterNativeEdit(ta,()=>{updateMeta();autoHeight(ta);saveCurrent()})};body.appendChild(ta);requestAnimationFrame(()=>autoHeight(ta))
+  if(nc.editing&&!nc.completed){
+    let inp=document.createElement("input");inp.type="text";inp.value=nc.intro;inp.oninput=()=>{nc.intro=inp.value;afterNativeEdit(inp,()=>{updateMeta();saveCurrent()})};body.appendChild(inp)
   }else{
     let rd=document.createElement("div");rd.className="lockout-read readonly-text intro-read"+(nc.intro.trim()?"":" intro-empty");rd.textContent=nc.intro||"";body.appendChild(rd)
   }
@@ -1059,8 +1079,7 @@ function renderCasts(){
     let w=document.createElement("article");w.className="cast-item";w.dataset.itemId=it.id;
     let ih=document.createElement("div");ih.className="cast-item-head";
     let hh=makeHandle("cast-item",it.id,nc.id),tt=document.createElement("div");tt.className="title"+(it.audio?.length?" has-audio":"");tt.textContent=it.title,im=document.createElement("div");im.className="meta";im.textContent=combinedTime(it.text,it.audio);
-    let eb=document.createElement("button");eb.className="icon";eb.innerHTML=it.editing?ICON_CHECK:ICON_PENCIL;eb.title=it.editing?"Finish editing":"Edit";eb.setAttribute("aria-label",eb.title);eb.disabled=nc.locked;eb.onclick=e=>{e.stopPropagation();if(nc.locked)return;it.editing=!it.editing;render()};
-    let db=document.createElement("button");db.className="icon danger";db.textContent="×";db.disabled=nc.locked;db.onclick=e=>{e.stopPropagation();if(nc.locked)return;if(confirm(`Delete "${it.title}" from this story?`)){nc.items=nc.items.filter(x=>x.id!==it.id);render()}};
+    let db=document.createElement("button");db.className="icon danger";db.innerHTML=ICON_TRASH;db.title="Delete from story";db.setAttribute("aria-label",db.title);db.disabled=nc.completed;db.onclick=e=>{e.stopPropagation();if(nc.completed)return;if(confirm(`Delete "${it.title}" from this story?`)){nc.items=nc.items.filter(x=>x.id!==it.id);render()}};
     ih.append(hh,tt,im);
     if(nc.completed){
       const target=state.newscasts.find(n=>n.id===state.activeNewscastId&&!n.completed);
@@ -1069,13 +1088,13 @@ function renderCasts(){
       sendToActive.innerHTML=ICON_ARROW_RIGHT;
       sendToActive.title=target?`Send to ${target.name}`:"No active story";
       sendToActive.setAttribute("aria-label",sendToActive.title);
-      sendToActive.disabled=!target||target.locked;
-      sendToActive.onclick=e=>{e.stopPropagation();if(!target||target.locked)return;insertCastItemCopy(target,it);render()};
+      sendToActive.disabled=!target;
+      sendToActive.onclick=e=>{e.stopPropagation();if(!target)return;insertCastItemCopy(target,it);render()};
       ih.append(sendToActive);
     }
-    ih.append(eb,db);
+    ih.append(db);
     let ib=document.createElement("div");ib.className="cast-item-body";
-    if(it.editing&&!nc.locked){
+    if(nc.editing&&!nc.completed){
       let ta=document.createElement("textarea");ta.value=it.text;ta.oninput=()=>{
         it.text=ta.value;
         const updateItemRuntime=()=>{
@@ -1089,7 +1108,7 @@ function renderCasts(){
     }else{
       let rd=document.createElement("div");rd.className="readonly-text"+(it.text.trim()?"":" empty");rd.textContent=it.text||"(No text)";ib.appendChild(rd);
     }
-    if(it.editing&&!nc.locked){
+    if(nc.editing&&!nc.completed){
       const audioHead=document.createElement("div");audioHead.className="audio-head cast-audio-head";
       const audioTitle=document.createElement("strong");audioTitle.textContent=`Audio (${it.audio.length})`;
       const audioSpacer=document.createElement("span");audioSpacer.className="spacer";
@@ -1099,20 +1118,20 @@ function renderCasts(){
       audioFile.onchange=async()=>{const files=[...audioFile.files];audioFile.value="";for(const file of files){try{const blobId=uuid();const duration=await readAudioDuration(file);await putAudioBlob(blobId,file);it.audio.push({id:uuid(),blobId,name:file.name.replace(/\.[^.]+$/,"")||"Audio clip",duration})}catch(err){alert(`Could not add ${file.name}: ${err.message}`)}}render()};
       audioHead.append(audioTitle,audioSpacer,addAudio,audioFile);ib.appendChild(audioHead);
     }
-    if(it.audio?.length){const aw=document.createElement("div");aw.className="audio-list cast-audio";it.audio.forEach(clip=>aw.appendChild(makeAudioTile(clip,it.audio,{editable:it.editing&&!nc.locked,onChange:()=>{im.textContent=combinedTime(it.text,it.audio);updateMeta();total.textContent=totalText(nc);saveCurrent()}})));ib.appendChild(aw)}
+    if(it.audio?.length){const aw=document.createElement("div");aw.className="audio-list cast-audio";it.audio.forEach(clip=>aw.appendChild(makeAudioTile(clip,it.audio,{editable:nc.editing&&!nc.completed,onChange:()=>{im.textContent=combinedTime(it.text,it.audio);updateMeta();total.textContent=totalText(nc);saveCurrent()}})));ib.appendChild(aw)}
     w.append(ih,ib);items.appendChild(w);
   });
 
   if(!nc.items.length){
-    let dz=document.createElement("div");dz.className="drop-zone";dz.textContent=nc.locked?"Story locked":"Drag an Article here";items.appendChild(dz)
+    let dz=document.createElement("div");dz.className="drop-zone";dz.textContent="Drag an Article here";items.appendChild(dz)
   }
   body.appendChild(items);
 
   let l=document.createElement("label");l.textContent="Lockout";body.appendChild(l);
-  if(nc.editing&&!nc.locked){
-    let ta=document.createElement("textarea");ta.value=nc.lockout;ta.oninput=()=>{nc.lockout=ta.value;afterNativeEdit(ta,()=>{updateMeta();total.textContent=totalText(nc);autoHeight(ta);saveCurrent()})};body.appendChild(ta);requestAnimationFrame(()=>autoHeight(ta))
+  if(nc.editing&&!nc.completed){
+    let inp=document.createElement("input");inp.type="text";inp.value=nc.lockout;inp.oninput=()=>{nc.lockout=inp.value;afterNativeEdit(inp,()=>{updateMeta();total.textContent=totalText(nc);saveCurrent()})};body.appendChild(inp)
   }else{
-    let rd=document.createElement("div");rd.className="lockout-read readonly-text"+(nc.lockout.trim()?"":" empty");rd.textContent=nc.lockout||"(No lockout)";body.appendChild(rd)
+    let rd=document.createElement("div");rd.className="lockout-read readonly-text intro-read"+(nc.lockout.trim()?"":" intro-empty");rd.textContent=nc.lockout||"";body.appendChild(rd)
   }
 
   let bottom=document.createElement("div");bottom.className="bottom-row";
@@ -1318,6 +1337,7 @@ $("newsdaySelect").onchange=async e=>{
  if(value==="__archive"){archiveCurrent();return}
  if(value==="__clear"){clearCurrentNewsday();return}
  if(value==="__close"){closeCurrentNewsday();return}
+ if(value==="__closeAll"){closeAllNewsdays();return}
  if(value==="__duplicate"){
    const name=promptNewsdayName("Duplicate Newsday as:",(state.name||today())+" Copy");if(name===null)return;
    const copy=clone(state);copy.id=uuid();copy.name=name;copy.createdAt=new Date().toISOString();copy.updatedAt=copy.createdAt;copy.archivedAt=null;
@@ -1328,8 +1348,8 @@ $("newsdaySelect").onchange=async e=>{
  }
 };
 $("closeNewsdayCancel").onclick=cancelNewsdayAction;
-$("closeNewsdayAnyway").onclick=async()=>{const mode=newsdayActionPending;if(!mode)return;newsdayActionPending=null;$("closeNewsdayModal").classList.remove("open");if(mode==="clear")await finishClearCurrentNewsday();else finishCloseCurrentNewsday()};
-$("closeNewsdayArchive").onclick=async()=>{const mode=newsdayActionPending;if(!mode)return;newsdayActionPending=null;$("closeNewsdayModal").classList.remove("open");archiveCurrent();if(mode==="clear")await finishClearCurrentNewsday();else finishCloseCurrentNewsday()};
+$("closeNewsdayAnyway").onclick=async()=>{const mode=newsdayActionPending;if(!mode)return;newsdayActionPending=null;$("closeNewsdayModal").classList.remove("open");if(mode==="clear")await finishClearCurrentNewsday();else if(mode==="closeAll")finishCloseAllNewsdays();else finishCloseCurrentNewsday()};
+$("closeNewsdayArchive").onclick=async()=>{const mode=newsdayActionPending;if(!mode)return;newsdayActionPending=null;$("closeNewsdayModal").classList.remove("open");if(mode==="closeAll"){archiveAllNewsdays();setTimeout(finishCloseAllNewsdays,Math.max(150,orderedNewsdays().length*120));return}archiveCurrent();if(mode==="clear")await finishClearCurrentNewsday();else finishCloseCurrentNewsday()};
 $("closeNewsdayModal").onclick=e=>{if(e.target===$("closeNewsdayModal"))cancelNewsdayAction()};
 $("importFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const imported=normalize(JSON.parse(await f.text()));imported.id=library()[imported.id]?uuid():imported.id;imported.archivedAt=imported.updatedAt;const map=library();map[imported.id]=clone(imported);saveLibrary(map);selectNewsday(imported.id);toast("Imported")}catch(err){alert("Import failed: "+err.message)}};
 
