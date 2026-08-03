@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Newsday Pro v1.34</title>
+<title>Newsday Pro v2.14</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2714%27 fill=%27%23132033%27 stroke=%27%2336506f%27 stroke-width=%274%27/%3E%3Crect x=%2714%27 y=%2715%27 width=%2736%27 height=%275%27 rx=%272.5%27 fill=%27%234ea1ff%27/%3E%3Crect x=%2714%27 y=%2729%27 width=%2736%27 height=%275%27 rx=%272.5%27 fill=%27%23d7e4f3%27/%3E%3Crect x=%2714%27 y=%2743%27 width=%2728%27 height=%275%27 rx=%272.5%27 fill=%27%238193a7%27/%3E%3Ccircle cx=%2751%27 cy=%2749%27 r=%275%27 fill=%27%23ff6670%27/%3E%3C/svg%3E">
 <style>
 :root{
@@ -22,6 +22,7 @@ button:hover{background:var(--panel2)}
 button.danger{color:var(--danger)}
 button.primary{border-color:var(--accent)}
 button.icon{width:27px;height:25px;padding:0;display:inline-grid;place-items:center}
+button.icon svg,.pin-btn svg{display:block;width:14px;height:14px}
 button:disabled{opacity:.4;cursor:default}
 input,textarea{width:100%;border:1px solid var(--line);background:#0e141d;border-radius:8px;padding:7px 8px;font-size:var(--content-size)}
 textarea{resize:vertical;line-height:1.42;font-size:var(--content-size)}
@@ -36,21 +37,21 @@ textarea{resize:vertical;line-height:1.42;font-size:var(--content-size)}
 .logo:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;right:3px;bottom:3px;background:var(--danger)}
 .brand strong{font-size:15px}
 .version{font-size:10px;color:var(--muted);margin-left:3px}
-.newsday-name{max-width:290px;min-width:150px;height:27px;padding:4px 7px}
+.newsday-name{max-width:290px;min-width:190px;height:29px;padding:4px 28px 4px 8px;border:1px solid var(--line);background:#0e141d;color:var(--text);border-radius:7px}
 .topbar .spacer{flex:1}
 .compact-label{font-size:11px;color:var(--muted)}
 .wpm{width:58px;height:27px;padding:4px 6px}
 .workspace{display:flex;min-height:0;overflow:hidden}
 .pane{min-width:330px;overflow:auto;padding:0 16px 8px 8px;scrollbar-gutter:stable}
 .articles-pane{width:47%;flex:0 0 auto}
-.newscasts-pane{flex:1;min-width:330px}
+.newscasts-pane{flex:1;min-width:620px}
 .splitter{width:7px;flex:0 0 7px;border-left:1px solid var(--line);border-right:1px solid var(--line);background:#121b27;cursor:col-resize}
 .pane-head{position:sticky;top:0;z-index:8;background:var(--bg);display:flex;align-items:center;gap:6px;min-height:47px;padding:8px 0 7px}
 .pane-head h2{font-size:15px;margin:0}
 .count{font-size:11px;color:var(--muted)}
 .pane-head .spacer{flex:1}
 .newscasts-pane .pane-head{position:sticky}
-.cast-timer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.cast-timer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
 .cast-timer-display{font-variant-numeric:tabular-nums;font-weight:800;min-width:54px;text-align:right;font-size:28px;line-height:.95;letter-spacing:.02em}
 .cast-target-duration{font-variant-numeric:tabular-nums;font-weight:400;min-width:48px;text-align:center;font-size:21px;line-height:.95;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:0;margin-right:2px}
 .cast-target-duration .target-paren{font-size:inherit;font-style:normal;font-weight:400}
@@ -58,14 +59,14 @@ textarea{resize:vertical;line-height:1.42;font-size:var(--content-size)}
 .cast-timer button{font-size:14px;font-weight:700;padding:5px 7px;line-height:1}
 .cast-timer .timer-reset{display:grid;place-items:center}
 .cast-timer .transport-icon{width:27px;height:25px;padding:0;display:inline-grid;place-items:center;font-size:14px;font-weight:700}
-.record-divider{height:24px;width:1px;background:var(--line);margin:0 3px}
-.record-status{visibility:hidden;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;margin-right:1px;min-width:54px}
+.record-divider{height:24px;width:1px;background:var(--line);margin:0 2px}
+.record-status{visibility:hidden;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;margin-right:-1px;min-width:48px}
 .record-status.active{visibility:visible;color:#ff9aa2}
 .record-status.ready{visibility:visible;color:#7fd08a}
 .record-status.playing{visibility:visible;color:#7fb7ff}
 .record-dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 18%,transparent)}
-.record-meter{width:42px;height:8px;border:1px solid var(--line);border-radius:3px;background:#0d131b;overflow:hidden;display:none}
-.record-meter.active{display:block}
+.record-meter{width:36px;height:8px;border:1px solid var(--line);border-radius:3px;background:#0d131b;overflow:hidden;display:block;visibility:hidden}
+.record-meter.active{visibility:visible}
 .record-meter-fill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#6fbd72 0 68%,#d8b650 68% 86%,#e76d76 86% 100%);transform-origin:left center}
 .record-play{font-size:15px!important;min-width:28px}
 .cast-timer button:disabled{opacity:.35}
@@ -97,6 +98,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 .newscast-total{font-size:calc(var(--content-size) * .78);font-weight:700;border-top:1px solid var(--line);padding-top:7px;margin-top:7px}
 .card-head .newscast-total{border-top:0;padding-top:0;margin-top:0;white-space:nowrap;cursor:default;-webkit-user-select:none;user-select:none;font-size:var(--content-size);font-weight:700;color:var(--text)}
 .lockout-read{white-space:pre-wrap;font-size:var(--content-size);line-height:1.42}
+.intro-read.intro-empty{min-height:6px;height:6px;padding:0;border:0;margin:0;font-style:normal}
 .dragging{opacity:.28}
 .drag-ghost{
   position:fixed;z-index:1000;pointer-events:none;opacity:.92;
@@ -180,7 +182,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 .settings-field .mic-select{width:100%;max-width:none;height:31px}
 
 
-.settings-compact{width:min(340px,92vw);padding:12px}
+.settings-compact{width:min(340px,92vw);padding:12px;overflow:visible}
 .settings-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .settings-top h3{flex:1;margin:0;font-size:16px}
 .settings-field{margin-top:11px}
@@ -189,7 +191,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 .wpm-combo input{width:100%;height:31px;padding-right:34px}
 .wpm-combo-toggle{position:absolute;right:1px;top:1px;bottom:1px;width:31px;border:0;border-left:1px solid var(--line);border-radius:0 7px 7px 0;background:transparent;padding:0;display:grid;place-items:center;color:var(--muted)}
 .wpm-combo-toggle:hover{background:var(--panel2);color:var(--text)}
-.wpm-menu{position:absolute;z-index:400;left:0;right:0;top:35px;max-height:300px;overflow:auto;background:#111822;border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 12px 28px rgba(0,0,0,.45);display:none}
+.wpm-menu{position:absolute;z-index:400;left:0;right:0;top:35px;max-height:min(300px,calc(100vh - 180px));overflow:auto;background:#111822;border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 12px 28px rgba(0,0,0,.45);display:none}
 .wpm-menu.open{display:block}
 .wpm-menu button{display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:6px 9px;line-height:1.15}
 .wpm-unit-line{display:flex;align-items:center;gap:7px}
@@ -202,10 +204,8 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><span class="logo"></span><strong>Newsday Pro <span class="version">v1.34</span></strong></div>
-  <input id="newsdayName" class="newsday-name" aria-label="Newsday name">
-  <button id="newBtn">New</button><button id="saveBtn" class="primary">Save</button><button id="saveAsBtn">Save As</button>
-  <button id="loadBtn">Load</button><button id="exportBtn">Export</button><button id="importBtn">Import</button>
+  <div class="brand"><span class="logo"></span><strong>Newsday Pro <span class="version">v2.14</span></strong></div>
+  <select id="newsdaySelect" class="newsday-name" aria-label="Current Newsday"></select>
   <input id="importFile" type="file" accept=".newsday,.json,application/json" hidden>
   <span class="spacer"></span>
   <div class="search-wrap" id="searchWrap"><input id="globalSearch" class="global-search" type="search" placeholder="Search Newsday…" autocomplete="off" aria-label="Search Newsday"><button id="searchClear" class="search-clear" title="Clear search" aria-label="Clear search">×</button></div>
@@ -215,32 +215,33 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 <main class="workspace">
 <section class="pane articles-pane" id="articlesPane">
   <div class="pane-head"><h2 id="articleHeading">Articles (0)</h2><span class="spacer"></span>
-    <button id="collapseAll">Collapse all</button><button id="expandAll">Expand all</button><button id="addArticle" class="primary">+ Article</button>
+    <button id="collapseAll" class="icon" title="Collapse all" aria-label="Collapse all"></button><button id="addArticle" class="primary">+ Article</button>
   </div>
   <div id="articleStack" class="stack"></div>
 </section>
 <div id="splitter" class="splitter"></div>
 <section class="pane newscasts-pane">
-  <div class="pane-head"><h2 id="castHeading">Newscasts (0)</h2><span class="spacer"></span><div class="cast-timer" aria-label="Newscast timer and recorder"><span id="castTimerDisplay" class="cast-timer-display">:00</span><span id="castTargetDuration" class="cast-target-duration"><span class="target-paren">(</span><span id="castTargetTime" class="target-time">--:--</span><span class="target-paren">)</span></span><button id="castTimerStart">Start</button><button id="recordStart" class="transport-icon" title="Record" aria-label="Record">●</button><button id="castTimerStop" class="transport-icon" title="Stop" aria-label="Stop">■</button><button id="castTimerReset" class="transport-icon timer-reset" title="Reset" aria-label="Reset">↺</button><span class="record-divider" aria-hidden="true"></span><span id="recordStatus" class="record-status"><span class="record-dot"></span><span id="recordStatusText">REC</span></span><span id="recordMeter" class="record-meter" aria-label="Audio level"><span id="recordMeterFill" class="record-meter-fill"></span></span><button id="recordPlay" class="record-play" title="Play recording" aria-label="Play recording" disabled>▶</button><button id="recordSave" disabled>Save</button></div><button id="addCast" class="primary">+ Newscast</button></div>
+  <div class="pane-head"><h2 id="castHeading">Stories (0)</h2><span class="spacer"></span><div class="cast-timer" aria-label="Story recorder"><span id="castTimerDisplay" class="cast-timer-display">:00</span><span id="castTargetDuration" class="cast-target-duration"><span class="target-paren">(</span><span id="castTargetTime" class="target-time">--:--</span><span class="target-paren">)</span></span><button id="recordStart" class="transport-icon" title="Record" aria-label="Record">●</button><button id="castTimerStop" class="transport-icon" title="Stop" aria-label="Stop">■</button><button id="castTimerReset" class="transport-icon timer-reset" title="Reset" aria-label="Reset">↺</button><span class="record-divider" aria-hidden="true"></span><span id="recordStatus" class="record-status"><span class="record-dot"></span><span id="recordStatusText">REC</span></span><span id="recordMeter" class="record-meter" aria-label="Audio level"><span id="recordMeterFill" class="record-meter-fill"></span></span><button id="recordPlay" class="record-play" title="Play recording" aria-label="Play recording" disabled>▶</button><button id="recordSave" disabled>Save</button></div><button id="addCast" class="primary">+ Story</button></div>
   <div id="castStack" class="stack"></div>
 </section>
 </main>
 </div>
 
 <div id="settingsModal" class="modal-bg"><div class="modal settings-compact"><div class="settings-top"><h3>Settings</h3><button id="settingsClose">Close</button></div><div class="settings-field"><label for="wpm">Reading speed</label><div class="wpm-unit-line"><div class="wpm-combo"><input id="wpm" class="wpm" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="wpmMenu"><button id="wpmMenuBtn" class="wpm-combo-toggle" type="button" title="Choose WPM" aria-label="Choose WPM">▾</button><div id="wpmMenu" class="wpm-menu" role="listbox"></div></div><span class="wpm-unit">WPM</span></div></div><div class="settings-field"><label for="microphoneSelect">Microphone</label><select id="microphoneSelect" class="mic-select" title="Recording microphone"><option value="">Default microphone</option></select></div></div></div>
-<div id="loadModal" class="modal-bg"><div class="modal"><div class="row"><h3 style="flex:1">Load Newsday</h3><button id="closeLoad">Close</button></div><div id="savedList" class="saved"></div></div></div>
+
 <div id="aboutModal" class="modal-bg">
   <div class="modal" style="width:min(430px,92vw)">
     <div class="row"><h3 style="flex:1">About Newsday</h3><button id="closeAbout">Close</button></div>
     <div style="line-height:1.55">
-      <p><strong>Newsday Pro</strong><br>Version 1.28</p>
-      <p>A browser-based news writing, audio playback, and newscast assembly tool.</p>
+      <p><strong>Newsday Pro</strong><br>Version 2.14</p>
+      <p>A browser-based news writing, audio playback, and story assembly tool.</p>
       <p>Created by Rich Cassone<br>Built with ChatGPT</p>
       <p>© 2026</p>
       <p class="small" id="aboutBrowser"></p>
     </div>
   </div>
 </div>
+<div id="closeNewsdayModal" class="modal-bg"><div class="modal" style="width:min(430px,92vw)"><h3 id="closeNewsdayTitle">Archive before closing?</h3><p id="closeNewsdayDescription" style="color:var(--muted);line-height:1.45">Archive downloads the current Newsday as a .newsday file before it is closed.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="closeNewsdayCancel">Cancel</button><button id="closeNewsdayAnyway" class="danger">Close Anyway</button><button id="closeNewsdayArchive" class="primary">Archive and Close</button></div></div></div>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -255,6 +256,10 @@ function normalizeAudio(x){return{id:x?.id||uuid(),blobId:x?.blobId||x?.id||uuid
 function openAudioDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open(AUDIO_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(AUDIO_STORE))r.result.createObjectStore(AUDIO_STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 async function putAudioBlob(id,blob){const db=await openAudioDb();return new Promise((resolve,reject)=>{const tx=db.transaction(AUDIO_STORE,"readwrite");tx.objectStore(AUDIO_STORE).put(blob,id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function getAudioBlob(id){const db=await openAudioDb();return new Promise((resolve,reject)=>{const tx=db.transaction(AUDIO_STORE,"readonly"),r=tx.objectStore(AUDIO_STORE).get(id);r.onsuccess=()=>{db.close();resolve(r.result||null)};r.onerror=()=>{db.close();reject(r.error)}})}
+async function deleteAudioBlobs(ids){
+ const unique=[...new Set((ids||[]).filter(Boolean))];if(!unique.length)return;
+ const db=await openAudioDb();return new Promise((resolve,reject)=>{const tx=db.transaction(AUDIO_STORE,"readwrite"),store=tx.objectStore(AUDIO_STORE);unique.forEach(id=>store.delete(id));tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})
+}
 function fmtSeconds(sec){sec=Math.max(0,Number(sec)||0);const m=Math.floor(sec/60),s=Math.floor(sec%60),d=Math.round((sec-Math.floor(sec))*10);return `${m}:${String(s).padStart(2,"0")}${d?"."+d:""}`}
 function audioSeconds(list){return (list||[]).reduce((n,a)=>n+(Number(a.duration)||0),0)}
 function formatDuration(sec){sec=Math.max(0,Math.round(sec||0));const m=Math.floor(sec/60),s=String(sec%60).padStart(2,"0");return m?`${m}:${s}`:`:${s}`}
@@ -303,17 +308,19 @@ function cancelClipFade(audio){
  route.gain.gain.setValueAtTime(route.gain.gain.value,now);
  return route;
 }
-function fadeClipIn(audio){
+function fadeClipIn(audio,knownDuration=0){
  const route=cancelClipFade(audio);if(!route)return;
  const now=audioContext.currentTime;
  route.gain.gain.setValueAtTime(0,now);
  route.gain.gain.linearRampToValueAtTime(1,now+CLIP_FADE_SECONDS);
- scheduleClipFadeOut(audio);
+ scheduleClipFadeOut(audio,knownDuration);
 }
-function scheduleClipFadeOut(audio){
- const route=routedAudioElements.get(audio);if(!route||!audioContext||!Number.isFinite(audio.duration))return;
+function scheduleClipFadeOut(audio,knownDuration=0){
+ const route=routedAudioElements.get(audio);if(!route||!audioContext)return;
+ const duration=Math.max(Number.isFinite(audio.duration)?audio.duration:0,Number(knownDuration)||0);
+ if(!duration)return;
  if(route.fadeTimer){clearTimeout(route.fadeTimer);route.fadeTimer=null}
- const remaining=Math.max(0,(audio.duration-audio.currentTime)/Math.max(.01,audio.playbackRate));
+ const remaining=Math.max(0,(duration-audio.currentTime)/Math.max(.01,audio.playbackRate));
  const wait=Math.max(0,remaining-CLIP_FADE_SECONDS)*1000;
  route.fadeTimer=setTimeout(()=>{
    if(audio.paused||audio.ended)return;
@@ -419,8 +426,7 @@ function updateTransportUi(){
  const recording=!!(mediaRecorder&&mediaRecorder.state!=="inactive");
  const hasRecording=!!recordingBlob;
  const playing=!!(recordingAudio&&!recordingAudio.paused&&!recordingAudio.ended);
- $("castTimerStart").disabled=castTimerRunning||recording||hasRecording;
- $("recordStart").disabled=castTimerRunning||recording||hasRecording;
+ $("recordStart").disabled=recording||hasRecording;
  $("castTimerStop").disabled=!castTimerRunning&&!recording;
  const status=$("recordStatus"),statusText=$("recordStatusText");
  status.className="record-status";
@@ -489,10 +495,10 @@ function downloadBlob(blob,name){const a=document.createElement("a"),url=URL.cre
 function newArticle(){return{id:uuid(),title:"Untitled Article",url:"",text:"",audio:[],collapsed:false,locked:false,completed:false,pinned:false}}
 function nextCastName(){
  let n=1, used=new Set(state.newscasts.map(x=>x.name.toLowerCase()));
- while(used.has(`newscast ${n}`))n++;
- return `Newscast ${n}`;
+ while(used.has(`story ${n}`))n++;
+ return `Story ${n}`;
 }
-function newCast(){return{id:uuid(),name:nextCastName(),collapsed:false,editing:false,locked:false,completed:false,lockout:"",items:[]}}
+function newCast(){return{id:uuid(),name:nextCastName(),collapsed:false,editing:false,locked:false,completed:false,intro:"",lockout:"",items:[]}}
 function newState(){return{id:uuid(),name:today(),wpm:180,fontSize:16,articles:[],newscasts:[],activeNewscastId:null,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}}
 function ensureValidActiveNewscast(preferredId=null){
  const preferred=preferredId&&state.newscasts.find(n=>n.id===preferredId&&!n.completed);
@@ -508,19 +514,84 @@ function normalize(x){
  if(!x||typeof x!=="object")return s;
  s.id=x.id||uuid();s.name=(x.name||today()).trim()||today();s.wpm=clamp(+x.wpm||180,30,800);s.fontSize=clamp(+x.fontSize||16,11,28);
  s.articles=Array.isArray(x.articles)?x.articles.map(a=>({id:a.id||uuid(),title:(a.title||"Untitled Article").trim()||"Untitled Article",url:a.url||"",text:a.text||"",collapsed:!!a.collapsed,locked:!!a.locked||!!a.completed,completed:!!a.completed,pinned:!!a.pinned,audio:Array.isArray(a.audio)?a.audio.map(normalizeAudio):[]})):[];
- s.newscasts=Array.isArray(x.newscasts)?x.newscasts.map((n,i)=>({id:n.id||uuid(),name:(n.name||`Newscast ${i+1}`).trim()||`Newscast ${i+1}`,collapsed:!!n.collapsed,editing:false,locked:!!n.locked||!!n.completed,completed:!!n.completed,lockout:n.lockout||"",items:Array.isArray(n.items)?n.items.map(it=>({id:it.id||uuid(),sourceArticleId:it.sourceArticleId||null,title:(it.title||"Untitled Article").trim()||"Untitled Article",text:it.text||"",audio:Array.isArray(it.audio)?it.audio.map(normalizeAudio):[],editing:false})):[]})):[];
+ s.newscasts=Array.isArray(x.newscasts)?x.newscasts.map((n,i)=>({id:n.id||uuid(),name:(n.name||`Story ${i+1}`).trim()||`Story ${i+1}`,collapsed:!!n.collapsed,editing:false,locked:!!n.locked||!!n.completed,completed:!!n.completed,intro:n.intro||"",lockout:n.lockout||"",items:Array.isArray(n.items)?n.items.map(it=>({id:it.id||uuid(),title:(it.title||"Untitled Article").trim()||"Untitled Article",text:it.text||"",audio:Array.isArray(it.audio)?it.audio.map(normalizeAudio):[],editing:false})):[]})):[];
  s.activeNewscastId=x.activeNewscastId&&s.newscasts.some(n=>n.id===x.activeNewscastId&&!n.completed)?x.activeNewscastId:(s.newscasts.find(n=>!n.completed)?.id||null);
  const open=s.newscasts.find(n=>!n.collapsed);
  s.newscasts.forEach(n=>n.collapsed=open?n.id!==open.id:true);
- s.createdAt=x.createdAt||new Date().toISOString();s.updatedAt=new Date().toISOString();return s;
+ s.createdAt=x.createdAt||new Date().toISOString();s.updatedAt=x.updatedAt||new Date().toISOString();s.archivedAt=x.archivedAt||null;return s;
 }
 function clamp(n,a,b){return Math.max(a,Math.min(b,Math.round(n)))}
 function words(t){t=String(t||"").trim();return t?t.split(/\s+/).filter(Boolean).length:0}
 function timeFor(w){let sec=Math.round(w/state.wpm*60),m=Math.floor(sec/60);return `${m}:${String(sec%60).padStart(2,"0")}`}
 function stats(t,audio=[]){let w=words(t);return `Words: ${w} (${combinedTime(t,audio)})`}
-function saveCurrent(){state.updatedAt=new Date().toISOString();localStorage.setItem(CURRENT,JSON.stringify(state));updateCastTarget()}
 function library(){try{return JSON.parse(localStorage.getItem(LIB)||"{}")}catch{return{}}}
 function saveLibrary(map){localStorage.setItem(LIB,JSON.stringify(map))}
+function saveCurrent(){
+ state.updatedAt=new Date().toISOString();
+ const map=library();map[state.id]=clone(state);saveLibrary(map);
+ localStorage.setItem(CURRENT,JSON.stringify(state));
+ localStorage.setItem("newsday_pro_active_id_v2",state.id);
+ updateCastTarget();renderNewsdayMenu();
+}
+function orderedNewsdays(){return Object.values(library()).sort((a,b)=>(a.createdAt||"").localeCompare(b.createdAt||""))}
+function renderNewsdayMenu(){
+ const sel=$("newsdaySelect");if(!sel)return;
+ const docs=orderedNewsdays();sel.innerHTML="";
+ docs.forEach(doc=>{const o=document.createElement("option");o.value=doc.id;o.textContent=doc.name||today();sel.appendChild(o)});
+ const sep=document.createElement("option");sep.disabled=true;sep.textContent="──────────";sel.appendChild(sep);
+ [["__new","New..."],["__import","Import..."],["__archive","Archive Current..."],["__clear","Clear Current..."],["__close","Close Current"],["__duplicate","Duplicate Current..."],["__rename","Rename Current..."]].forEach(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;sel.appendChild(o)});
+ sel.value=state.id;
+}
+function promptNewsdayName(message,initial=""){
+ const value=prompt(message,initial);if(value===null)return null;return value.trim()||today();
+}
+function archiveFilename(name){return (name||"newsday").replace(/[^a-z0-9]+/gi,"_").replace(/^_+|_+$/g,"")+".newsday"}
+function archiveCurrent(){
+ state.updatedAt=new Date().toISOString();
+ const map=library();map[state.id]=clone(state);saveLibrary(map);localStorage.setItem(CURRENT,JSON.stringify(state));
+ downloadBlob(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),archiveFilename(state.name));renderNewsdayMenu();toast("Newsday archived");
+}
+function createBlankNewsday(){const name=promptNewsdayName("New Newsday name:",today());if(name===null)return false;state=newState();state.name=name;setFont(state.fontSize);saveCurrent();render();return true}
+function selectNewsday(id){const doc=library()[id];if(!doc)return;state=normalize(doc);state.archivedAt=doc.archivedAt||null;setFont(state.fontSize);clearRecording();render()}
+function finishCloseCurrentNewsday(){
+ const docs=orderedNewsdays(),index=docs.findIndex(x=>x.id===state.id),map=library();delete map[state.id];saveLibrary(map);
+ const remaining=orderedNewsdays();if(remaining.length){const next=remaining[Math.min(index,remaining.length-1)];selectNewsday(next.id)}else{state=newState();state.name=today();saveCurrent();render()}
+}
+let newsdayActionPending=null;
+function cancelNewsdayAction(){
+ newsdayActionPending=null;
+ $("closeNewsdayModal").classList.remove("open");
+ $("newsdaySelect").value=state.id;
+}
+function openNewsdayAction(mode){
+ newsdayActionPending=mode;
+ const clearing=mode==="clear";
+ $("closeNewsdayTitle").textContent=clearing?"Archive before clearing?":"Archive before closing?";
+ $("closeNewsdayDescription").textContent=clearing?"Archive downloads the current Newsday as a .newsday file before its articles and story items are cleared.":"Archive downloads the current Newsday as a .newsday file before it is closed.";
+ $("closeNewsdayAnyway").textContent=clearing?"Clear Anyway":"Close Anyway";
+ $("closeNewsdayArchive").textContent=clearing?"Archive and Clear":"Archive and Close";
+ $("closeNewsdayModal").classList.add("open");
+ requestAnimationFrame(()=>$(("closeNewsdayCancel")).focus());
+}
+function closeCurrentNewsday(){openNewsdayAction("close")}
+function clearCurrentNewsday(){openNewsdayAction("clear")}
+async function finishClearCurrentNewsday(){
+ stopActiveAudio();clearRecording();
+ const blobIds=[];
+ state.articles.forEach(a=>(a.audio||[]).forEach(x=>blobIds.push(x.blobId)));
+ state.newscasts.forEach(n=>(n.items||[]).forEach(it=>(it.audio||[]).forEach(x=>blobIds.push(x.blobId))));
+ state.articles=[];
+ state.newscasts.forEach(n=>{n.items=[];n.editing=false});
+ clearSearch();
+ saveCurrent();render();
+ const stillReferenced=new Set();
+ Object.values(library()).forEach(doc=>{
+   (doc.articles||[]).forEach(a=>(a.audio||[]).forEach(x=>stillReferenced.add(x.blobId)));
+   (doc.newscasts||[]).forEach(n=>(n.items||[]).forEach(it=>(it.audio||[]).forEach(x=>stillReferenced.add(x.blobId))));
+ });
+ try{await deleteAudioBlobs(blobIds.filter(id=>!stillReferenced.has(id)))}catch(err){console.error("Could not delete cleared audio blobs",err)}
+ toast("Newsday cleared");
+}
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1400)}
 function autoHeight(t){t.style.height="auto";t.style.height=Math.max(72,t.scrollHeight+2)+"px"}
 // Keep DOM/layout side effects out of Chrome's active text-edit transaction so native undo/redo can group typing normally.
@@ -566,17 +637,17 @@ let searchQuery="";
 let searchWasActive=false;
 function searchTerms(){return searchQuery.trim().toLowerCase()}
 function articleMatchesSearch(a,q){if(!q)return true;return [a.title,a.text,a.url,...(a.audio||[]).map(x=>x.name)].some(v=>String(v||"").toLowerCase().includes(q))}
-function castMatchesSearch(nc,q){if(!q)return true;const vals=[nc.name,nc.lockout];(nc.items||[]).forEach(it=>{vals.push(it.title,it.text,...(it.audio||[]).map(x=>x.name))});return vals.some(v=>String(v||"").toLowerCase().includes(q))}
+function castMatchesSearch(nc,q){if(!q)return true;const vals=[nc.name,nc.intro,nc.lockout];(nc.items||[]).forEach(it=>{vals.push(it.title,it.text,...(it.audio||[]).map(x=>x.name))});return vals.some(v=>String(v||"").toLowerCase().includes(q))}
 function searchActive(){return !!searchTerms()}
 function render(){
- $("newsdayName").value=state.name;$("wpm").value=state.wpm;
+ $("wpm").value=state.wpm;renderNewsdayMenu();
  renderArticles();renderCasts();saveCurrent();
 }
 function makeHandle(type,id,parentId=null){
  let h=document.createElement("div");h.className="handle";h.textContent="⋮⋮";h.title="Drag";
  const article=type==="article"?state.articles.find(a=>a.id===id):null;
  const blocked=searchActive()||(type==="cast-item"&&state.newscasts.find(n=>n.id===parentId)?.locked);
- if(blocked){h.style.opacity=".35";h.style.cursor="default";h.title=searchActive()?"Reordering disabled while searching":"Newscast locked";}
+ if(blocked){h.style.opacity=".35";h.style.cursor="default";h.title=searchActive()?"Reordering disabled while searching":"Story locked";}
  h.addEventListener("click",e=>e.stopPropagation());
  h.addEventListener("pointerdown",e=>{if(!blocked)beginPointerDrag(e,type,id,parentId,h.closest(".card,.cast-item"))});
  return h;
@@ -741,7 +812,7 @@ function moveIn(list,id,beforeId){
 }
 function insertArticleCopy(nc,a,beforeId=null){
  if(!nc||nc.locked||nc.completed||a.completed)return;
- let item={id:uuid(),sourceArticleId:a.id,title:a.title||"Untitled Article",text:a.text||"",audio:clone(a.audio||[]),editing:false};
+ let item={id:uuid(),title:a.title||"Untitled Article",text:a.text||"",audio:clone(a.audio||[]),editing:false};
  let idx=beforeId?nc.items.findIndex(x=>x.id===beforeId):nc.items.length;if(idx<0)idx=nc.items.length;nc.items.splice(idx,0,item);state.activeNewscastId=nc.id;
  state.newscasts.forEach(x=>x.collapsed=x.id!==nc.id);
  requestAnimationFrame(()=>document.querySelector(`[data-item-id="${item.id}"]`)?.classList.add("flash"));
@@ -751,7 +822,6 @@ function insertCastItemCopy(nc,it){
  if(!nc||nc.locked||nc.completed||!it)return;
  const item={
    id:uuid(),
-   sourceArticleId:it.sourceArticleId||null,
    title:it.title||"Untitled Article",
    text:it.text||"",
    audio:clone(it.audio||[]),
@@ -831,9 +901,9 @@ function renderArticles(){
   let head=document.createElement("div");head.className="card-head";
   let h=makeHandle("article",a.id),title=document.createElement("div");title.className="title"+(a.audio?.length?" has-audio":"");title.textContent=a.title;
   let m=document.createElement("div");m.className="meta";m.textContent=combinedTime(a.text,a.audio);
-  let pin=document.createElement("button");pin.className="pin-btn"+(a.pinned?" active":"");pin.textContent="📌";pin.title=a.pinned?"Unpin article":"Pin article to top";pin.setAttribute("aria-label",pin.title);pin.disabled=a.completed;pin.onclick=e=>{e.stopPropagation();if(a.completed)return;setArticlePinnedByIcon(a)};
-  let send=document.createElement("button");send.className="icon send";send.title="Send to active newscast";send.textContent="→";send.disabled=!state.activeNewscastId||a.completed;send.onclick=e=>{e.stopPropagation();if(a.completed)return;let nc=state.newscasts.find(n=>n.id===state.activeNewscastId);if(!nc)return alert("Create or select a newscast first.");if(nc.locked||nc.completed)return alert("The active newscast is locked or completed.");insertArticleCopy(nc,a);render();toast(`Sent to ${nc.name}`)};
-  let lock=document.createElement("button");lock.className="icon";lock.textContent=a.locked?"🔒":"🔓";lock.title=a.locked?"Unlock article":"Lock article";lock.setAttribute("aria-label",lock.title);lock.disabled=a.completed;lock.onclick=e=>{e.stopPropagation();if(a.completed)return;a.locked=!a.locked;render()};
+  let pin=document.createElement("button");pin.className="pin-btn"+(a.pinned?" active":"");pin.innerHTML=a.pinned?ICON_PIN_ACTIVE:ICON_PIN;pin.title=a.pinned?"Unpin article":"Pin article to top";pin.setAttribute("aria-label",pin.title);pin.disabled=a.completed;pin.onclick=e=>{e.stopPropagation();if(a.completed)return;setArticlePinnedByIcon(a)};
+  let send=document.createElement("button");send.className="icon send";send.title="Send to active story";send.innerHTML=ICON_ARROW_RIGHT;send.disabled=!state.activeNewscastId||a.completed;send.onclick=e=>{e.stopPropagation();if(a.completed)return;let nc=state.newscasts.find(n=>n.id===state.activeNewscastId);if(!nc)return alert("Create or select a story first.");if(nc.locked||nc.completed)return alert("The active story is locked or completed.");insertArticleCopy(nc,a);render();toast(`Sent to ${nc.name}`)};
+  let lock=document.createElement("button");lock.className="icon";lock.innerHTML=a.locked?ICON_LOCKED:ICON_UNLOCKED;lock.title=a.locked?"Unlock article":"Lock article";lock.setAttribute("aria-label",lock.title);lock.disabled=a.completed;lock.onclick=e=>{e.stopPropagation();if(a.completed)return;a.locked=!a.locked;render()};
   let del=document.createElement("button");del.className="icon danger audio-delete";del.textContent=a.completed?"↺":"×";del.title=a.completed?"Restore":"Kill";del.setAttribute("aria-label",del.title);del.onclick=e=>{e.stopPropagation();a.completed?restoreArticle(a):killArticle(a)};
   head.append(h,title,m,pin,send,lock,del);
   head.onclick=e=>{if(e.target.closest("button,.handle"))return;a.collapsed=!a.collapsed;render()};
@@ -871,16 +941,16 @@ function renderArticles(){
   c.append(head,body);stack.appendChild(c);
  });
 }
-function castWords(nc){return nc.items.reduce((s,x)=>s+words(x.text),0)+words(nc.lockout)}
+function castWords(nc){return nc.items.reduce((s,x)=>s+words(x.text),0)+words(nc.intro)+words(nc.lockout)}
 function castAudioSeconds(nc){return nc.items.reduce((s,x)=>s+audioSeconds(x.audio),0)}
 function copyCastText(nc){
- let parts=[nc.name,...nc.items.map(x=>x.text),nc.lockout].map(x=>String(x||"").trim()).filter(Boolean);
- navigator.clipboard.writeText(parts.join("\r\n\r\n")).then(()=>toast("Newscast copied")).catch(()=>alert("Clipboard access failed."));
+ let parts=[nc.name,nc.intro,...nc.items.map(x=>x.text),nc.lockout].map(x=>String(x||"").trim()).filter(Boolean);
+ navigator.clipboard.writeText(parts.join("\r\n\r\n")).then(()=>toast("Story copied")).catch(()=>alert("Clipboard access failed."));
 }
 function duplicateNewscast(nc){
  const copy=clone(nc);
  copy.id=uuid();
- copy.name=(nc.name||"Newscast")+" Copy";
+ copy.name=(nc.name||"Story")+" Copy";
  copy.collapsed=false;
  copy.editing=false;
  copy.locked=false;
@@ -891,11 +961,18 @@ function duplicateNewscast(nc){
  state.newscasts.splice(idx+1,0,copy);
  state.activeNewscastId=copy.id;
  render();
- toast("Newscast duplicated");
+ toast("Story duplicated");
 }
+const ICON_COLLAPSE_ALL=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m7 9 5-5 5 5M7 15l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON_EXPAND_ALL=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m7 5 5 5 5-5M7 19l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_DUPLICATE=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="8" y="8" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ICON_PENCIL=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M4 16.5V20h3.5L18.8 8.7l-3.5-3.5L4 16.5Zm16.7-10.6a1 1 0 0 0 0-1.4l-1.2-1.2a1 1 0 0 0-1.4 0l-1.4 1.4 3.5 3.5 1.5-1.3Z"/></svg>`;
 const ICON_CHECK=`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/></svg>`;
+const ICON_PIN=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h6l-.7 5 2.7 2.7H7l2.7-2.7-.7-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12.2v7.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const ICON_PIN_ACTIVE=ICON_PIN;
+const ICON_ARROW_RIGHT=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON_LOCKED=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const ICON_UNLOCKED=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 10V7.5a3.5 3.5 0 0 1 6.7-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 function renderCasts(){
  const q=searchTerms();
  const activeNc=q?state.newscasts.find(n=>n.id===state.activeNewscastId&&!n.completed):null;
@@ -903,10 +980,10 @@ function renderCasts(){
  const visibleCasts=q
    ? [ ...(activeNc?[activeNc]:[]), ...matched.filter(n=>n.id!==activeNc?.id) ]
    : matched;
- $("castHeading").textContent=`Newscasts (${q?matched.length+"/":""}${state.newscasts.length})`;
+ $("castHeading").textContent=`Stories (${q?matched.length+"/":""}${state.newscasts.length})`;
  let stack=$("castStack");stack.innerHTML="";
- if(!state.newscasts.length){stack.innerHTML='<div class="empty">No newscasts yet.</div>';return}
- if(q&&!visibleCasts.length){stack.innerHTML='<div class="empty">No matching newscasts.</div>';return}
+ if(!state.newscasts.length){stack.innerHTML='<div class="empty">No stories yet.</div>';return}
+ if(q&&!visibleCasts.length){stack.innerHTML='<div class="empty">No matching stories.</div>';return}
  const ordered=q
    ? [ ...(activeNc?[activeNc]:[]),
        ...visibleCasts.filter(n=>n.id!==activeNc?.id&&!n.completed),
@@ -925,9 +1002,9 @@ function renderCasts(){
 
   let copy=document.createElement("button");copy.className="icon";copy.textContent="⧉";copy.title="Copy text";copy.setAttribute("aria-label","Copy text");copy.onclick=e=>{e.stopPropagation();copyCastText(nc)};
 
-  let duplicate=document.createElement("button");duplicate.className="icon";duplicate.innerHTML=ICON_DUPLICATE;duplicate.title="Duplicate newscast";duplicate.setAttribute("aria-label","Duplicate newscast");duplicate.onclick=e=>{e.stopPropagation();duplicateNewscast(nc)};
+  let duplicate=document.createElement("button");duplicate.className="icon";duplicate.innerHTML=ICON_DUPLICATE;duplicate.title="Duplicate story";duplicate.setAttribute("aria-label","Duplicate story");duplicate.onclick=e=>{e.stopPropagation();duplicateNewscast(nc)};
 
-  let lock=document.createElement("button");lock.className="icon";lock.textContent=nc.locked?"🔒":"🔓";lock.title=nc.locked?"Unlock newscast":"Lock newscast";lock.setAttribute("aria-label",lock.title);lock.disabled=nc.completed;lock.onclick=e=>{e.stopPropagation();if(nc.completed)return;nc.locked=!nc.locked;nc.editing=false;nc.items.forEach(x=>x.editing=false);render()};
+  let lock=document.createElement("button");lock.className="icon";lock.innerHTML=nc.locked?ICON_LOCKED:ICON_UNLOCKED;lock.title=nc.locked?"Unlock story":"Lock story";lock.setAttribute("aria-label",lock.title);lock.disabled=nc.completed;lock.onclick=e=>{e.stopPropagation();if(nc.completed)return;nc.locked=!nc.locked;nc.editing=false;nc.items.forEach(x=>x.editing=false);render()};
 
   let edit=document.createElement("button");edit.className="icon";edit.innerHTML=nc.editing?ICON_CHECK:ICON_PENCIL;edit.title=nc.editing?"Finish editing":"Edit";edit.setAttribute("aria-label",edit.title);edit.disabled=nc.locked;
   edit.onclick=e=>{
@@ -935,7 +1012,7 @@ function renderCasts(){
     if(nc.locked)return;
     state.newscasts.forEach(x=>{if(x.id!==nc.id){x.collapsed=true;x.editing=false;x.items.forEach(y=>y.editing=false)}});
     nc.collapsed=false;if(!searchActive()&&!nc.completed)state.activeNewscastId=nc.id;nc.editing=!nc.editing;
-    if(!nc.editing)nc.name=nc.name.trim()||"Newscast";
+    if(!nc.editing)nc.name=nc.name.trim()||"Story";
     render();
   };
 
@@ -959,15 +1036,22 @@ function renderCasts(){
 
   let body=document.createElement("div");body.className="card-body";
   if(nc.editing&&!nc.locked){
-    let lab=document.createElement("label");lab.textContent="Newscast name";
+    let lab=document.createElement("label");lab.textContent="Story name";
     let inp=document.createElement("input");inp.value=nc.name;
     const original=nc.name;
-    inp.oninput=()=>{nc.name=inp.value;afterNativeEdit(inp,()=>{name.textContent=nc.name||"Newscast";saveCurrent()})};
+    inp.oninput=()=>{nc.name=inp.value;afterNativeEdit(inp,()=>{name.textContent=nc.name||"Story";saveCurrent()})};
     inp.onkeydown=e=>{
-      if(e.key==="Enter"){e.preventDefault();nc.name=inp.value.trim()||"Newscast";nc.editing=false;render()}
+      if(e.key==="Enter"){e.preventDefault();nc.name=inp.value.trim()||"Story";nc.editing=false;render()}
       else if(e.key==="Escape"){e.preventDefault();nc.name=original;nc.editing=false;render()}
     };
     body.append(lab,inp);requestAnimationFrame(()=>inp.focus());
+  }
+
+  let introLabel=document.createElement("label");introLabel.textContent="Intro";body.appendChild(introLabel);
+  if(nc.editing&&!nc.locked){
+    let ta=document.createElement("textarea");ta.value=nc.intro;ta.oninput=()=>{nc.intro=ta.value;afterNativeEdit(ta,()=>{updateMeta();autoHeight(ta);saveCurrent()})};body.appendChild(ta);requestAnimationFrame(()=>autoHeight(ta))
+  }else{
+    let rd=document.createElement("div");rd.className="lockout-read readonly-text intro-read"+(nc.intro.trim()?"":" intro-empty");rd.textContent=nc.intro||"";body.appendChild(rd)
   }
 
   let items=document.createElement("div");items.className="cast-items";
@@ -976,14 +1060,14 @@ function renderCasts(){
     let ih=document.createElement("div");ih.className="cast-item-head";
     let hh=makeHandle("cast-item",it.id,nc.id),tt=document.createElement("div");tt.className="title"+(it.audio?.length?" has-audio":"");tt.textContent=it.title,im=document.createElement("div");im.className="meta";im.textContent=combinedTime(it.text,it.audio);
     let eb=document.createElement("button");eb.className="icon";eb.innerHTML=it.editing?ICON_CHECK:ICON_PENCIL;eb.title=it.editing?"Finish editing":"Edit";eb.setAttribute("aria-label",eb.title);eb.disabled=nc.locked;eb.onclick=e=>{e.stopPropagation();if(nc.locked)return;it.editing=!it.editing;render()};
-    let db=document.createElement("button");db.className="icon danger";db.textContent="×";db.disabled=nc.locked;db.onclick=e=>{e.stopPropagation();if(nc.locked)return;if(confirm(`Delete "${it.title}" from this newscast?`)){nc.items=nc.items.filter(x=>x.id!==it.id);render()}};
+    let db=document.createElement("button");db.className="icon danger";db.textContent="×";db.disabled=nc.locked;db.onclick=e=>{e.stopPropagation();if(nc.locked)return;if(confirm(`Delete "${it.title}" from this story?`)){nc.items=nc.items.filter(x=>x.id!==it.id);render()}};
     ih.append(hh,tt,im);
-    if(searchActive()&&nc.id!==state.activeNewscastId){
+    if(nc.completed){
       const target=state.newscasts.find(n=>n.id===state.activeNewscastId&&!n.completed);
       let sendToActive=document.createElement("button");
       sendToActive.className="icon";
-      sendToActive.textContent="→";
-      sendToActive.title=target?`Send to ${target.name}`:"No active newscast";
+      sendToActive.innerHTML=ICON_ARROW_RIGHT;
+      sendToActive.title=target?`Send to ${target.name}`:"No active story";
       sendToActive.setAttribute("aria-label",sendToActive.title);
       sendToActive.disabled=!target||target.locked;
       sendToActive.onclick=e=>{e.stopPropagation();if(!target||target.locked)return;insertCastItemCopy(target,it);render()};
@@ -992,7 +1076,16 @@ function renderCasts(){
     ih.append(eb,db);
     let ib=document.createElement("div");ib.className="cast-item-body";
     if(it.editing&&!nc.locked){
-      let ta=document.createElement("textarea");ta.value=it.text;ta.oninput=()=>{it.text=ta.value;afterNativeEdit(ta,()=>{im.textContent=combinedTime(it.text,it.audio);updateMeta();total.textContent=totalText(nc);autoHeight(ta);saveCurrent()})};ib.appendChild(ta);requestAnimationFrame(()=>autoHeight(ta));
+      let ta=document.createElement("textarea");ta.value=it.text;ta.oninput=()=>{
+        it.text=ta.value;
+        const updateItemRuntime=()=>{
+          const liveMeta=ta.closest(".cast-item")?.querySelector(".cast-item-head .meta");
+          if(liveMeta)liveMeta.textContent=combinedTime(it.text,it.audio);
+        };
+        updateItemRuntime();
+        updateMeta();total.textContent=totalText(nc);updateCastTarget();
+        afterNativeEdit(ta,()=>{updateItemRuntime();autoHeight(ta);saveCurrent()});
+      };ib.appendChild(ta);requestAnimationFrame(()=>autoHeight(ta));
     }else{
       let rd=document.createElement("div");rd.className="readonly-text"+(it.text.trim()?"":" empty");rd.textContent=it.text||"(No text)";ib.appendChild(rd);
     }
@@ -1011,7 +1104,7 @@ function renderCasts(){
   });
 
   if(!nc.items.length){
-    let dz=document.createElement("div");dz.className="drop-zone";dz.textContent=nc.locked?"Newscast locked":"Drag an Article here";items.appendChild(dz)
+    let dz=document.createElement("div");dz.className="drop-zone";dz.textContent=nc.locked?"Story locked":"Drag an Article here";items.appendChild(dz)
   }
   body.appendChild(items);
 
@@ -1025,12 +1118,13 @@ function renderCasts(){
   let bottom=document.createElement("div");bottom.className="bottom-row";
   let total=document.createElement("div");total.className="newscast-total";total.textContent=totalText(nc);
   let complete=document.createElement("button");complete.className="complete-btn";complete.textContent="Delete";
-  complete.onclick=e=>{e.stopPropagation();if(confirm(`Delete newscast "${nc.name}"?`)){state.newscasts=state.newscasts.filter(x=>x.id!==nc.id);if(state.activeNewscastId===nc.id)state.activeNewscastId=state.newscasts.find(x=>!x.completed)?.id||state.newscasts[0]?.id||null;render()}};
+  complete.onclick=e=>{e.stopPropagation();if(confirm(`Delete story "${nc.name}"?`)){state.newscasts=state.newscasts.filter(x=>x.id!==nc.id);if(state.activeNewscastId===nc.id)state.activeNewscastId=state.newscasts.find(x=>!x.completed)?.id||state.newscasts[0]?.id||null;render()}};
   bottom.append(total,complete);body.appendChild(bottom);
   c.append(head,body);stack.appendChild(c);
  });
 }
-function castTotalSeconds(nc){return Math.round(castWords(nc)/state.wpm*60+castAudioSeconds(nc))}
+function itemTotalSeconds(it){return Math.round(words(it.text)/state.wpm*60+audioSeconds(it.audio))}
+function castTotalSeconds(nc){return nc.items.reduce((s,it)=>s+itemTotalSeconds(it),0)+Math.round((words(nc.intro)+words(nc.lockout))/state.wpm*60)}
 function castDurationText(nc){return formatDuration(castTotalSeconds(nc))}
 function totalText(nc){let w=castWords(nc),sec=castTotalSeconds(nc);return `Words: ${w} (${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")})`}
 
@@ -1072,7 +1166,7 @@ function makeAudioTile(clip,list,{editable=false,onChange=()=>{}}={}){
  const del=document.createElement("button");del.className="icon danger audio-delete";del.textContent="×";del.title="Delete audio";del.disabled=!editable;
  let audio=null,url=null;
  const sync=()=>{if(!audio)return;range.value=String(audio.currentTime||0);clock.textContent=`${fmtSeconds(audio.currentTime||0)} / ${fmtSeconds(clip.duration)}`;play.textContent=audio.paused?"▶":"⏸"};
- async function ensure(){if(audio)return audio;const blob=await getAudioBlob(clip.blobId);if(!blob)throw new Error("Audio file is missing from browser storage.");url=URL.createObjectURL(blob);audio=new Audio(url);audio.preload="metadata";await routeAudioElement(audio);audio.ontimeupdate=sync;audio.onplay=()=>{setMicMutedForClip(true);fadeClipIn(audio);sync()};audio.onpause=()=>{setMicMutedForClip(false);sync()};audio.onseeking=()=>{if(!audio.paused)scheduleClipFadeOut(audio)};audio.onended=()=>{cancelClipFade(audio);setMicMutedForClip(false);audio.currentTime=0;sync();if(activeAudio?.audio===audio){URL.revokeObjectURL(url);activeAudio=null;audio=null;url=null}};return audio}
+ async function ensure(){if(audio)return audio;const blob=await getAudioBlob(clip.blobId);if(!blob)throw new Error("Audio file is missing from browser storage.");url=URL.createObjectURL(blob);audio=new Audio(url);audio.preload="metadata";await routeAudioElement(audio);audio.ontimeupdate=sync;audio.onplay=()=>{setMicMutedForClip(true);fadeClipIn(audio,clip.duration);sync()};audio.onpause=()=>{setMicMutedForClip(false);sync()};audio.onseeking=()=>{if(!audio.paused)scheduleClipFadeOut(audio,clip.duration)};audio.ondurationchange=()=>{if(!audio.paused)scheduleClipFadeOut(audio,clip.duration)};audio.onended=()=>{cancelClipFade(audio);setMicMutedForClip(false);audio.currentTime=0;sync();if(activeAudio?.audio===audio){URL.revokeObjectURL(url);activeAudio=null;audio=null;url=null}};return audio}
  play.onclick=async()=>{try{if(activeAudio?.clipId===clip.id&&activeAudio.audio&&!activeAudio.audio.paused){const a=activeAudio.audio;fadeClipOut(a,()=>{a.pause();sync()});return}if(activeAudio&&activeAudio.clipId!==clip.id)stopActiveAudio(true);const a=await ensure();activeAudio={clipId:clip.id,audio:a,url,sync};await a.play()}catch(err){alert(err.message)}};
  stop.onclick=()=>{if(activeAudio?.clipId===clip.id)stopActiveAudio(true);else if(audio){fadeClipOut(audio,()=>{audio.pause();audio.currentTime=0;sync()})}};
  range.oninput=async()=>{try{const a=await ensure();a.currentTime=+range.value;sync()}catch(err){alert(err.message)}};
@@ -1085,18 +1179,15 @@ function formatTimer(ms){return formatClockSeconds(Math.floor(Math.max(0,ms)/100
 function updateCastTarget(){const el=$("castTargetTime");if(!el)return;const nc=state.newscasts.find(n=>n.id===state.activeNewscastId);el.textContent=nc?formatClockSeconds(castTotalSeconds(nc)):"--:--"}
 function updateCastTimer(){
  let displayMs;
- if(recordingAudio&&!recordingAudio.paused&&!recordingAudio.ended)displayMs=(recordingAudio.currentTime||0)*1000;
+ if(castTimerRunning)displayMs=castTimerElapsed+(performance.now()-castTimerStartedAt);
+ else if(recordingAudio&&!recordingAudio.paused&&!recordingAudio.ended)displayMs=(recordingAudio.currentTime||0)*1000;
  else if(recordingBlob)displayMs=recordingDuration*1000;
- else displayMs=castTimerElapsed+(castTimerRunning?(performance.now()-castTimerStartedAt):0);
+ else displayMs=castTimerElapsed;
  $("castTimerDisplay").textContent=formatTimer(displayMs);
  if(castTimerFrame)cancelAnimationFrame(castTimerFrame);
  castTimerFrame=null;
  if(castTimerRunning||recordingAudio&&!recordingAudio.paused)castTimerFrame=requestAnimationFrame(updateCastTimer)
 }
-$("castTimerStart").onclick=()=>{
- if(castTimerRunning||mediaRecorder&&mediaRecorder.state!=="inactive")return;
- castTimerRunning=true;castTimerStartedAt=performance.now();updateCastTimer();updateTransportUi();
-};
 $("castTimerStop").onclick=()=>{
  if(castTimerRunning){castTimerElapsed+=performance.now()-castTimerStartedAt;castTimerRunning=false;if(castTimerFrame)cancelAnimationFrame(castTimerFrame);castTimerFrame=null;updateCastTimer()}
  if(mediaRecorder&&mediaRecorder.state!=="inactive"){mediaRecorder.stop();setMicMutedForClip(false)}
@@ -1104,11 +1195,11 @@ $("castTimerStop").onclick=()=>{
 };
 $("castTimerReset").onclick=()=>{
  if(mediaRecorder&&mediaRecorder.state!=="inactive"){discardRecording=true;mediaRecorder.stop()}
- castTimerRunning=false;castTimerElapsed=0;castTimerStartedAt=0;if(castTimerFrame)cancelAnimationFrame(castTimerFrame);castTimerFrame=null;updateCastTimer();stopMeter();clearRecording();setMicMutedForClip(false);toast("Timer and recording reset");
+ castTimerRunning=false;castTimerElapsed=0;castTimerStartedAt=0;if(castTimerFrame)cancelAnimationFrame(castTimerFrame);castTimerFrame=null;updateCastTimer();stopMeter();clearRecording();setMicMutedForClip(false);toast("Recording reset");
 };
 $("recordStart").onclick=async()=>{
  try{
-   if(castTimerRunning||mediaRecorder&&mediaRecorder.state!=="inactive")return;
+   if(mediaRecorder&&mediaRecorder.state!=="inactive")return;
    clearRecording();
    await ensureMicrophone();
    castTimerElapsed=0;castTimerStartedAt=performance.now();castTimerRunning=true;updateCastTimer();
@@ -1159,8 +1250,8 @@ $("addArticle").onclick=()=>{if(searchActive())return;
  });
 };
 $("addCast").onclick=()=>{if(searchActive())return;state.newscasts.forEach(x=>{x.collapsed=true;x.editing=false;x.items.forEach(y=>y.editing=false)});let n=newCast();state.newscasts.unshift(n);state.activeNewscastId=n.id;render()};
+$("collapseAll").innerHTML=ICON_COLLAPSE_ALL;
 $("collapseAll").onclick=()=>{state.articles.forEach(a=>a.collapsed=true);render()};
-$("expandAll").onclick=()=>{state.articles.forEach(a=>a.collapsed=false);render()};
 function updateSearchModeUi(){
  const active=searchActive();
  $("addArticle").disabled=active;
@@ -1218,27 +1309,29 @@ document.addEventListener("click",e=>{if(!e.target.closest(".wpm-combo"))setWpmM
 $("settingsBtn").onclick=()=>{$("wpm").value=state.wpm;setWpmMenu(false);$("settingsModal").classList.add("open");refreshMicrophoneList()};
 $("settingsClose").onclick=()=>{setWpmMenu(false);$("settingsModal").classList.remove("open")};
 $("settingsModal").onclick=e=>{if(e.target===$("settingsModal")){setWpmMenu(false);$("settingsModal").classList.remove("open")}};
-$("newsdayName").oninput=e=>{state.name=e.target.value;afterNativeEdit(e.target,saveCurrent)};
-$("newsdayName").onblur=e=>{state.name=e.target.value.trim()||today();e.target.value=state.name;saveCurrent()};
-$("newBtn").onclick=()=>{if(confirm("Create a new Newsday? Unsaved current work will be replaced.")){state=newState();setFont(16);render()}};
-$("saveBtn").onclick=()=>{state.name=$("newsdayName").value.trim()||today();let m=library();m[state.id]=clone(state);saveLibrary(m);saveCurrent();toast("Saved")};
-$("saveAsBtn").onclick=()=>{let n=prompt("Save Newsday as:",state.name);if(n===null)return;n=n.trim()||today();state.id=uuid();state.name=n;let m=library();m[state.id]=clone(state);saveLibrary(m);render();toast(`Saved as ${n}`)};
-$("exportBtn").onclick=()=>{let fn=prompt("Export filename:",state.name.replace(/[^a-z0-9]+/gi,"_")+".newsday");if(fn===null)return;fn=fn.trim()||"newsday.newsday";if(!fn.toLowerCase().endsWith(".newsday"))fn+=".newsday";let b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),500)};
-$("importBtn").onclick=()=>$("importFile").click();
-$("importFile").onchange=async e=>{let f=e.target.files[0];e.target.value="";if(!f)return;try{state=normalize(JSON.parse(await f.text()));setFont(state.fontSize);render();toast("Imported")}catch(err){alert("Import failed: "+err.message)}};
-$("loadBtn").onclick=()=>{renderSaved();$("loadModal").classList.add("open")};
-$("closeLoad").onclick=()=>$("loadModal").classList.remove("open");
-$("loadModal").onclick=e=>{if(e.target===$("loadModal"))$("loadModal").classList.remove("open")};
-function renderSaved(){
- let list=$("savedList"),m=library(),arr=Object.values(m).sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||""));list.innerHTML="";
- if(!arr.length){list.innerHTML='<div class="empty">No saved Newsdays.</div>';return}
- arr.forEach(s=>{
-   let r=document.createElement("div");r.className="saved-row";let info=document.createElement("div");info.className="info";info.innerHTML=`<strong></strong><small>${s.articles?.length||0} articles, ${s.newscasts?.length||0} newscasts</small>`;info.querySelector("strong").textContent=s.name;
-   let load=document.createElement("button");load.textContent="Load";load.onclick=()=>{state=normalize(s);setFont(state.fontSize);render();$("loadModal").classList.remove("open")};
-   let del=document.createElement("button");del.className="danger";del.textContent="Delete";del.onclick=()=>{if(confirm(`Delete saved Newsday "${s.name}"?`)){let mm=library();delete mm[s.id];saveLibrary(mm);renderSaved()}};
-   r.append(info,load,del);list.appendChild(r);
- });
-}
+$("newsdaySelect").onchange=async e=>{
+ const value=e.target.value;
+ if(!value.startsWith("__")){selectNewsday(value);return}
+ e.target.value=state.id;
+ if(value==="__new"){createBlankNewsday();return}
+ if(value==="__import"){$("importFile").click();return}
+ if(value==="__archive"){archiveCurrent();return}
+ if(value==="__clear"){clearCurrentNewsday();return}
+ if(value==="__close"){closeCurrentNewsday();return}
+ if(value==="__duplicate"){
+   const name=promptNewsdayName("Duplicate Newsday as:",(state.name||today())+" Copy");if(name===null)return;
+   const copy=clone(state);copy.id=uuid();copy.name=name;copy.createdAt=new Date().toISOString();copy.updatedAt=copy.createdAt;copy.archivedAt=null;
+   const map=library();map[copy.id]=copy;saveLibrary(map);selectNewsday(copy.id);toast("Newsday duplicated");return
+ }
+ if(value==="__rename"){
+   const name=promptNewsdayName("Rename Newsday:",state.name);if(name===null)return;state.name=name;state.archivedAt=null;saveCurrent();render();return
+ }
+};
+$("closeNewsdayCancel").onclick=cancelNewsdayAction;
+$("closeNewsdayAnyway").onclick=async()=>{const mode=newsdayActionPending;if(!mode)return;newsdayActionPending=null;$("closeNewsdayModal").classList.remove("open");if(mode==="clear")await finishClearCurrentNewsday();else finishCloseCurrentNewsday()};
+$("closeNewsdayArchive").onclick=async()=>{const mode=newsdayActionPending;if(!mode)return;newsdayActionPending=null;$("closeNewsdayModal").classList.remove("open");archiveCurrent();if(mode==="clear")await finishClearCurrentNewsday();else finishCloseCurrentNewsday()};
+$("closeNewsdayModal").onclick=e=>{if(e.target===$("closeNewsdayModal"))cancelNewsdayAction()};
+$("importFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const imported=normalize(JSON.parse(await f.text()));imported.id=library()[imported.id]?uuid():imported.id;imported.archivedAt=imported.updatedAt;const map=library();map[imported.id]=clone(imported);saveLibrary(map);selectNewsday(imported.id);toast("Imported")}catch(err){alert("Import failed: "+err.message)}};
 
 const workspace=document.querySelector(".workspace");
 const articlesPane=$("articlesPane");
@@ -1286,16 +1379,19 @@ $("closeAbout").onclick=()=>$("aboutModal").classList.remove("open");
 $("aboutModal").onclick=e=>{if(e.target===$("aboutModal"))$("aboutModal").classList.remove("open")};
 
 applyPaneOrder();
-let sw=+localStorage.getItem(WIDTH)||0;if(sw>=330)ap.style.width=sw+"px";
+const MIN_ARTICLES_PANE_WIDTH=330,MIN_STORIES_PANE_WIDTH=620;
+let sw=+localStorage.getItem(WIDTH)||0;if(sw>=MIN_ARTICLES_PANE_WIDTH)ap.style.width=Math.min(sw,Math.max(MIN_ARTICLES_PANE_WIDTH,workspace.clientWidth-splitter.offsetWidth-MIN_STORIES_PANE_WIDTH))+"px";
 splitter.onpointerdown=e=>{
  splitter.setPointerCapture(e.pointerId);
  const leftPane=splitter.previousElementSibling;
  const rightPane=splitter.nextElementSibling;
+ const leftMin=leftPane.classList.contains("newscasts-pane")?MIN_STORIES_PANE_WIDTH:MIN_ARTICLES_PANE_WIDTH;
+ const rightMin=rightPane.classList.contains("newscasts-pane")?MIN_STORIES_PANE_WIDTH:MIN_ARTICLES_PANE_WIDTH;
  let start=e.clientX;
  let leftStart=leftPane.getBoundingClientRect().width;
  let total=leftPane.getBoundingClientRect().width+rightPane.getBoundingClientRect().width;
  splitter.onpointermove=ev=>{
-   let nw=Math.max(330,Math.min(total-330,leftStart+(ev.clientX-start)));
+   let nw=Math.max(leftMin,Math.min(total-rightMin,leftStart+(ev.clientX-start)));
    leftPane.style.flex="0 0 auto";
    leftPane.style.width=nw+"px";
    rightPane.style.flex="1 1 auto";
@@ -1308,6 +1404,7 @@ splitter.onpointerdown=e=>{
 };
 
 document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&$("closeNewsdayModal").classList.contains("open")){e.preventDefault();e.stopPropagation();cancelNewsdayAction();return}
  if(e.key!=="Escape"||!searchActive())return;
  if(document.querySelector(".modal-bg.open"))return;
  e.preventDefault();
@@ -1318,6 +1415,7 @@ document.addEventListener("keydown",e=>{
 updateSearchModeUi();
 
 ensureValidActiveNewscast();
+if(!library()[state.id]){const map=library();map[state.id]=clone(state);saveLibrary(map)}
 
 render();
 </script>
