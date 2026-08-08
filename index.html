@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Newsday Pro v2.16</title>
+<title>Newsday Pro v2.18</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2714%27 fill=%27%23132033%27 stroke=%27%2336506f%27 stroke-width=%274%27/%3E%3Crect x=%2714%27 y=%2715%27 width=%2736%27 height=%275%27 rx=%272.5%27 fill=%27%234ea1ff%27/%3E%3Crect x=%2714%27 y=%2729%27 width=%2736%27 height=%275%27 rx=%272.5%27 fill=%27%23d7e4f3%27/%3E%3Crect x=%2714%27 y=%2743%27 width=%2728%27 height=%275%27 rx=%272.5%27 fill=%27%238193a7%27/%3E%3Ccircle cx=%2751%27 cy=%2749%27 r=%275%27 fill=%27%23ff6670%27/%3E%3C/svg%3E">
 <style>
 :root{
@@ -73,6 +73,8 @@ textarea{resize:vertical;line-height:1.42;font-size:var(--content-size)}
 .stack{display:flex;flex-direction:column;gap:7px;padding-bottom:30px}
 .card{border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .card.active{border-color:var(--accent);box-shadow:0 0 0 1px rgba(78,161,255,.24)}
+[data-cast-id]>.card-head{background:linear-gradient(rgba(78,161,255,.13),rgba(78,161,255,.13)),#162131}
+[data-cast-id].active:not(.collapsed)>.card-head{position:sticky;top:47px;z-index:7;box-shadow:0 2px 5px rgba(0,0,0,.28)}
 .card.completed{border-color:#d78a8f;background:#2a171a}.card.completed>.card-head{background:#3a1d22}.card.completed .title,.card.completed .meta,.card.completed .newscast-total{color:#f2b8bc}
 .card-head{display:flex;align-items:center;gap:5px;padding:5px 6px;background:#162131;border-radius:9px 9px 0 0;min-height:34px;-webkit-user-select:none;user-select:none}
 .card.collapsed>.card-head{border-radius:9px}
@@ -90,7 +92,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 .article-text{min-height:135px}
 .cast-items{display:flex;flex-direction:column;gap:6px;margin-top:7px}
 .cast-item{border:1px solid var(--line);border-radius:8px;background:#101720}
-.cast-item-head{display:flex;align-items:center;gap:5px;padding:5px 6px;border-bottom:1px solid var(--line)}
+.cast-item-head{display:flex;align-items:center;gap:5px;padding:5px 6px;border-bottom:1px solid var(--line);background:rgba(78,161,255,.075)}
 .cast-item-body{padding:6px}
 .readonly-text{white-space:pre-wrap;font-size:var(--content-size);line-height:1.42;min-height:24px}
 .readonly-text.empty{color:var(--muted);font-style:italic}
@@ -129,7 +131,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 .audio-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .audio-head strong{font-size:calc(var(--content-size) * .78)}
 .audio-list{display:flex;flex-direction:column;gap:5px}
-.audio-tile{display:grid;grid-template-columns:16px minmax(220px,1fr) 42px 42px 60px 78px 27px;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;background:#0d141d;padding:7px 6px;min-height:58px;overflow:hidden}
+.audio-tile{display:grid;grid-template-columns:16px minmax(220px,1fr) 42px 42px 60px 78px 27px;align-items:center;gap:5px;border:1px solid rgba(255,102,112,.24);border-radius:8px;background:rgba(255,102,112,.07);padding:7px 6px;min-height:58px;overflow:hidden}
 .audio-tile .audio-name{min-width:0;border:0;background:transparent;padding:4px 5px;font-weight:600}
 .audio-tile .audio-duration{display:none}
 .audio-tile .audio-clock{font-size:10px;color:var(--muted);white-space:nowrap;width:78px;min-width:78px;text-align:center;font-variant-numeric:tabular-nums}
@@ -140,7 +142,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 .audio-empty{font-size:11px;color:var(--muted);padding:5px 2px}
 .audio-add{font-size:11px;padding:4px 7px}
 .cast-audio{margin-top:6px}
-.cast-audio .audio-tile{background:#0b121a}
+.cast-audio .audio-tile{background:rgba(255,102,112,.075)}
 .audio-error{color:var(--danger);font-size:11px}
 .pin-btn{width:27px;height:25px;padding:0;display:inline-grid;place-items:center;font-size:13px;opacity:.6}.pin-btn.active{opacity:1;color:var(--accent);border-color:var(--accent);background:rgba(78,161,255,.09)}
 
@@ -203,7 +205,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><span class="logo"></span><strong>Newsday Pro <span class="version">v2.16</span></strong></div>
+  <div class="brand"><span class="logo"></span><strong>Newsday Pro <span class="version">v2.18</span></strong></div>
   <select id="newsdaySelect" class="newsday-name" aria-label="Current Newsday"></select>
   <input id="importFile" type="file" accept=".newsday,.json,application/json" hidden>
   <span class="spacer"></span>
@@ -226,13 +228,13 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 </main>
 </div>
 
-<div id="settingsModal" class="modal-bg"><div class="modal settings-compact"><div class="settings-top"><h3>Settings</h3><button id="settingsClose">Close</button></div><div class="settings-field"><label for="wpm">Reading speed</label><div class="wpm-unit-line"><div class="wpm-combo"><input id="wpm" class="wpm" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="wpmMenu"><button id="wpmMenuBtn" class="wpm-combo-toggle" type="button" title="Choose WPM" aria-label="Choose WPM">▾</button><div id="wpmMenu" class="wpm-menu" role="listbox"></div></div><span class="wpm-unit">WPM</span></div></div><div class="settings-field"><label for="microphoneSelect">Microphone</label><select id="microphoneSelect" class="mic-select" title="Recording microphone"><option value="">Default microphone</option></select></div></div></div>
+<div id="settingsModal" class="modal-bg"><div class="modal settings-compact"><div class="settings-top"><h3>Settings</h3><button id="settingsClose">Close</button></div><div class="settings-field"><label for="wpm">Reading speed</label><div class="wpm-unit-line"><div class="wpm-combo"><input id="wpm" class="wpm" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="wpmMenu"><button id="wpmMenuBtn" class="wpm-combo-toggle" type="button" title="Choose WPM" aria-label="Choose WPM">▾</button><div id="wpmMenu" class="wpm-menu" role="listbox"></div></div><span class="wpm-unit">WPM</span></div></div><div class="settings-field"><label for="trimThreshold">Silence trim threshold</label><div class="wpm-unit-line"><input id="trimThreshold" type="number" min="-80" max="-10" step="1"><span class="wpm-unit">dBFS</span></div></div><div class="settings-field"><label for="microphoneSelect">Microphone</label><select id="microphoneSelect" class="mic-select" title="Recording microphone"><option value="">Default microphone</option></select></div></div></div>
 
 <div id="aboutModal" class="modal-bg">
   <div class="modal" style="width:min(430px,92vw)">
     <div class="row"><h3 style="flex:1">About Newsday</h3><button id="closeAbout">Close</button></div>
     <div style="line-height:1.55">
-      <p><strong>Newsday Pro</strong><br>Version 2.16</p>
+      <p><strong>Newsday Pro</strong><br>Version 2.18</p>
       <p>A browser-based news writing, audio playback, and story assembly tool.</p>
       <p>Created by Rich Cassone<br>Built with ChatGPT</p>
       <p>© 2026</p>
@@ -245,7 +247,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 
 <script>
 const $=id=>document.getElementById(id);
-const CURRENT="newsday_pro_current_v1", LIB="newsday_pro_library_v1", WIDTH="newsday_pro_split_v1", FONT="newsday_pro_font_v1", ORDER="newsday_pro_pane_order_v1", MIC="newsday_pro_microphone_v1";
+const CURRENT="newsday_pro_current_v1", LIB="newsday_pro_library_v1", WIDTH="newsday_pro_split_v1", FONT="newsday_pro_font_v1", ORDER="newsday_pro_pane_order_v1", MIC="newsday_pro_microphone_v1", WPM_PREF="newsday_pro_wpm_v1", TRIM_DB="newsday_pro_trim_db_v1";
 const uuid=()=>crypto.randomUUID();
 const today=()=>new Intl.DateTimeFormat(undefined,{year:"numeric",month:"long",day:"numeric"}).format(new Date());
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -476,6 +478,23 @@ async function decodeRecording(){
  const src=offline.createBufferSource();src.buffer=mono;src.connect(offline.destination);src.start();
  return offline.startRendering();
 }
+function trimSilence(buffer,thresholdDb=trimThresholdDb()){
+ const samples=buffer.getChannelData(0),rate=buffer.sampleRate;
+ if(!samples.length)return buffer;
+ const threshold=Math.pow(10,thresholdDb/20);
+ const windowSize=Math.max(1,Math.round(rate*.01));
+ const pad=Math.round(rate*.03);
+ const windowAbove=(start,end)=>{let sum=0,n=0;for(let i=start;i<end;i++){const x=samples[i];sum+=x*x;n++}return n&&Math.sqrt(sum/n)>=threshold};
+ let first=-1,last=-1;
+ for(let i=0;i<samples.length;i+=windowSize){if(windowAbove(i,Math.min(samples.length,i+windowSize))){first=i;break}}
+ if(first<0)return buffer;
+ for(let i=samples.length;i>0;i-=windowSize){const start=Math.max(0,i-windowSize);if(windowAbove(start,i)){last=i;break}}
+ const start=Math.max(0,first-pad),end=Math.min(samples.length,last+pad);
+ if(start===0&&end===samples.length)return buffer;
+ const trimmed=audioContext.createBuffer(1,Math.max(1,end-start),rate);
+ trimmed.copyToChannel(samples.subarray(start,end),0);
+ return trimmed;
+}
 function encodeWav16(buffer){
  const samples=buffer.getChannelData(0),ab=new ArrayBuffer(44+samples.length*2),view=new DataView(ab);
  const text=(o,t)=>{for(let i=0;i<t.length;i++)view.setUint8(o+i,t.charCodeAt(i))};
@@ -498,7 +517,9 @@ function nextCastName(){
  return `Story ${n}`;
 }
 function newCast(){return{id:uuid(),name:nextCastName(),collapsed:false,editing:false,completed:false,intro:"",lockout:"",items:[]}}
-function newState(){return{id:uuid(),name:today(),wpm:180,fontSize:16,articles:[],newscasts:[],activeNewscastId:null,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}}
+function savedWpm(){const raw=localStorage.getItem(WPM_PREF),n=Number(raw);return raw!==null&&Number.isFinite(n)?clamp(n,30,800):180}
+function trimThresholdDb(){const raw=localStorage.getItem(TRIM_DB),n=Number(raw);return raw!==null&&Number.isFinite(n)?Math.max(-80,Math.min(-10,n)):-45}
+function newState(){return{id:uuid(),name:today(),wpm:savedWpm(),fontSize:16,articles:[],newscasts:[],activeNewscastId:null,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}}
 function ensureValidActiveNewscast(preferredId=null){
  const preferred=preferredId&&state.newscasts.find(n=>n.id===preferredId&&!n.completed);
  if(preferred){state.activeNewscastId=preferred.id;return preferred}
@@ -511,7 +532,7 @@ function ensureValidActiveNewscast(preferredId=null){
 function normalize(x){
  const s=newState();
  if(!x||typeof x!=="object")return s;
- s.id=x.id||uuid();s.name=(x.name||today()).trim()||today();s.wpm=clamp(+x.wpm||180,30,800);s.fontSize=clamp(+x.fontSize||16,11,28);
+ s.id=x.id||uuid();s.name=(x.name||today()).trim()||today();s.wpm=localStorage.getItem(WPM_PREF)!==null?savedWpm():clamp(+x.wpm||180,30,800);s.fontSize=clamp(+x.fontSize||16,11,28);
  s.articles=Array.isArray(x.articles)?x.articles.map(a=>({id:a.id||uuid(),title:(a.title||"Untitled Article").trim()||"Untitled Article",url:a.url||"",text:a.text||"",collapsed:!!a.collapsed,completed:!!a.completed,pinned:!!a.pinned,audio:Array.isArray(a.audio)?a.audio.map(normalizeAudio):[]})):[];
  s.newscasts=Array.isArray(x.newscasts)?x.newscasts.map((n,i)=>({id:n.id||uuid(),name:(n.name||`Story ${i+1}`).trim()||`Story ${i+1}`,collapsed:!!n.collapsed,editing:false,completed:!!n.completed,intro:n.intro||"",lockout:n.lockout||"",items:Array.isArray(n.items)?n.items.map(it=>({id:it.id||uuid(),title:(it.title||"Untitled Article").trim()||"Untitled Article",text:it.text||"",audio:Array.isArray(it.audio)?it.audio.map(normalizeAudio):[],editing:false})):[]})):[];
  s.activeNewscastId=x.activeNewscastId&&s.newscasts.some(n=>n.id===x.activeNewscastId&&!n.completed)?x.activeNewscastId:(s.newscasts.find(n=>!n.completed)?.id||null);
@@ -605,7 +626,7 @@ async function finishClearCurrentNewsday(){
  toast("Newsday cleared");
 }
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1400)}
-function autoHeight(t){t.style.height="auto";t.style.height=Math.max(72,t.scrollHeight+2)+"px"}
+function autoHeight(t){const needed=Math.max(72,t.scrollHeight+2),current=t.getBoundingClientRect().height;if(needed>current+1)t.style.height=needed+"px"}
 // Keep DOM/layout side effects out of Chrome's active text-edit transaction so native undo/redo can group typing normally.
 const nativeEditFrames=new WeakMap();
 function afterNativeEdit(el,fn){
@@ -617,6 +638,7 @@ function setFont(n){state.fontSize=clamp(n,11,28);document.documentElement.style
 function safeUrl(v){v=String(v||"").trim();if(!v)return null;try{let u=new URL(/^[a-z]+:/i.test(v)?v:"https://"+v);return /^https?:$/.test(u.protocol)?u.href:null}catch{return null}}
 
 let state=(()=>{try{return normalize(JSON.parse(localStorage.getItem(CURRENT)||"null"))}catch{return newState()}})();
+if(localStorage.getItem(WPM_PREF)===null)localStorage.setItem(WPM_PREF,String(state.wpm));
 
 document.documentElement.style.setProperty("--story-size",state.fontSize+"px");
 
@@ -1253,7 +1275,7 @@ $("recordPlay").onclick=async()=>{
  }catch(err){alert(err.message)}
 };
 $("recordSave").onclick=async()=>{
- try{$("recordSave").disabled=true;toast("Preparing WAV…");const wav=encodeWav16(await decodeRecording());downloadBlob(wav,recordingFilename());toast("WAV saved")}catch(err){alert("Save failed: "+err.message)}finally{updateTransportUi()}
+ try{$("recordSave").disabled=true;toast("Preparing WAV…");const decoded=await decodeRecording(),trimmed=trimSilence(decoded);const wav=encodeWav16(trimmed);downloadBlob(wav,recordingFilename());toast("WAV saved")}catch(err){alert("Save failed: "+err.message)}finally{updateTransportUi()}
 };
 updateCastTimer();
 updateCastTarget();
@@ -1303,6 +1325,7 @@ function commitWpm(){
  const n=Number(raw);
  if(!Number.isFinite(n)){ $("wpm").value=state.wpm; return; }
  state.wpm=clamp(n,30,800);
+ localStorage.setItem(WPM_PREF,String(state.wpm));
  $("wpm").value=state.wpm;
  saveCurrent();
  renderArticles();renderCasts();
@@ -1325,7 +1348,14 @@ for(let n=150;n<=250;n+=5){
 $("wpmMenuBtn").onclick=e=>{e.stopPropagation();setWpmMenu(!wpmMenu.classList.contains("open"))};
 $("wpm").onfocus=()=>{};
 document.addEventListener("click",e=>{if(!e.target.closest(".wpm-combo"))setWpmMenu(false)});
-$("settingsBtn").onclick=()=>{$("wpm").value=state.wpm;setWpmMenu(false);$("settingsModal").classList.add("open");refreshMicrophoneList()};
+function commitTrimThreshold(){
+ const input=$("trimThreshold"),n=Number(input.value);
+ const value=Number.isFinite(n)?Math.max(-80,Math.min(-10,Math.round(n))):-45;
+ localStorage.setItem(TRIM_DB,String(value));input.value=String(value);
+}
+$("trimThreshold").onchange=commitTrimThreshold;
+$("trimThreshold").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();commitTrimThreshold();$("trimThreshold").blur()}};
+$("settingsBtn").onclick=()=>{$("wpm").value=state.wpm;$("trimThreshold").value=String(trimThresholdDb());setWpmMenu(false);$("settingsModal").classList.add("open");refreshMicrophoneList()};
 $("settingsClose").onclick=()=>{setWpmMenu(false);$("settingsModal").classList.remove("open")};
 $("settingsModal").onclick=e=>{if(e.target===$("settingsModal")){setWpmMenu(false);$("settingsModal").classList.remove("open")}};
 $("newsdaySelect").onchange=async e=>{
