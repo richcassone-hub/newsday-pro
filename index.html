@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Newsday Pro v2.18</title>
+<title>Newsday Pro v2.19</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2714%27 fill=%27%23132033%27 stroke=%27%2336506f%27 stroke-width=%274%27/%3E%3Crect x=%2714%27 y=%2715%27 width=%2736%27 height=%275%27 rx=%272.5%27 fill=%27%234ea1ff%27/%3E%3Crect x=%2714%27 y=%2729%27 width=%2736%27 height=%275%27 rx=%272.5%27 fill=%27%23d7e4f3%27/%3E%3Crect x=%2714%27 y=%2743%27 width=%2728%27 height=%275%27 rx=%272.5%27 fill=%27%238193a7%27/%3E%3Ccircle cx=%2751%27 cy=%2749%27 r=%275%27 fill=%27%23ff6670%27/%3E%3C/svg%3E">
 <style>
 :root{
@@ -44,7 +44,7 @@ textarea{resize:vertical;line-height:1.42;font-size:var(--content-size)}
 .workspace{display:flex;min-height:0;overflow:hidden}
 .pane{min-width:330px;overflow:auto;padding:0 16px 8px 8px;scrollbar-gutter:stable}
 .articles-pane{width:47%;flex:0 0 auto}
-.newscasts-pane{flex:1;min-width:620px}
+.newscasts-pane{flex:1;min-width:620px;overflow-anchor:none}
 .splitter{width:7px;flex:0 0 7px;border-left:1px solid var(--line);border-right:1px solid var(--line);background:#121b27;cursor:col-resize}
 .pane-head{position:sticky;top:0;z-index:8;background:var(--bg);display:flex;align-items:center;gap:6px;min-height:47px;padding:8px 0 7px}
 .pane-head h2{font-size:15px;margin:0}
@@ -205,7 +205,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><span class="logo"></span><strong>Newsday Pro <span class="version">v2.18</span></strong></div>
+  <div class="brand"><span class="logo"></span><strong>Newsday Pro <span class="version">v2.19</span></strong></div>
   <select id="newsdaySelect" class="newsday-name" aria-label="Current Newsday"></select>
   <input id="importFile" type="file" accept=".newsday,.json,application/json" hidden>
   <span class="spacer"></span>
@@ -234,7 +234,7 @@ label{display:block;font-size:calc(var(--content-size) * .72);color:var(--muted)
   <div class="modal" style="width:min(430px,92vw)">
     <div class="row"><h3 style="flex:1">About Newsday</h3><button id="closeAbout">Close</button></div>
     <div style="line-height:1.55">
-      <p><strong>Newsday Pro</strong><br>Version 2.18</p>
+      <p><strong>Newsday Pro</strong><br>Version 2.19</p>
       <p>A browser-based news writing, audio playback, and story assembly tool.</p>
       <p>Created by Rich Cassone<br>Built with ChatGPT</p>
       <p>© 2026</p>
@@ -1019,6 +1019,8 @@ const ICON_PIN_ACTIVE=ICON_PIN;
 const ICON_ARROW_RIGHT=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_NEW_STORY=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20H6zM14 3.5V8h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11v6M9 14h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 function renderCasts(){
+ const pane=$("castStack").closest(".newscasts-pane");
+ const previousScroll=pane.scrollTop;
  const q=searchTerms();
  const activeNc=q?state.newscasts.find(n=>n.id===state.activeNewscastId&&!n.completed):null;
  const matched=state.newscasts.filter(n=>castMatchesSearch(n,q));
@@ -1056,6 +1058,10 @@ function renderCasts(){
     nc.collapsed=false;if(!searchActive()&&!nc.completed)state.activeNewscastId=nc.id;nc.editing=!nc.editing;
     if(!nc.editing)nc.name=nc.name.trim()||"Story";
     render();
+    if(nc.editing){
+      const title=document.querySelector(`[data-cast-id="${nc.id}"] .card-body > input`);
+      title?.focus({preventScroll:true});
+    }
   };
 
   let del=document.createElement("button");del.className="icon danger audio-delete";del.textContent=nc.completed?"↺":"×";del.title=nc.completed?"Restore":"Complete";del.setAttribute("aria-label",del.title);del.onclick=e=>{e.stopPropagation();nc.completed?restoreNewscast(nc):completeNewscast(nc)};
@@ -1086,7 +1092,7 @@ function renderCasts(){
       if(e.key==="Enter"){e.preventDefault();nc.name=inp.value.trim()||"Story";nc.editing=false;render()}
       else if(e.key==="Escape"){e.preventDefault();nc.name=original;nc.editing=false;render()}
     };
-    body.append(lab,inp);requestAnimationFrame(()=>inp.focus());
+    body.append(lab,inp);
   }
 
   let introLabel=document.createElement("label");introLabel.textContent="Intro";body.appendChild(introLabel);
@@ -1126,7 +1132,7 @@ function renderCasts(){
         updateItemRuntime();
         updateMeta();total.textContent=totalText(nc);updateCastTarget();
         afterNativeEdit(ta,()=>{updateItemRuntime();autoHeight(ta);saveCurrent()});
-      };ib.appendChild(ta);requestAnimationFrame(()=>autoHeight(ta));
+      };ib.appendChild(ta);
     }else{
       let rd=document.createElement("div");rd.className="readonly-text"+(it.text.trim()?"":" empty");rd.textContent=it.text||"(No text)";ib.appendChild(rd);
     }
@@ -1163,6 +1169,9 @@ function renderCasts(){
   bottom.append(total,complete);body.appendChild(bottom);
   c.append(head,body);stack.appendChild(c);
  });
+ // Size editors before restoring scroll so the rebuilt list has its final height.
+ stack.querySelectorAll(".cast-item textarea").forEach(ta=>{if(ta.getClientRects().length)autoHeight(ta)});
+ pane.scrollTop=previousScroll;
 }
 function itemTotalSeconds(it){return Math.round(words(it.text)/state.wpm*60+audioSeconds(it.audio))}
 function castTotalSeconds(nc){return nc.items.reduce((s,it)=>s+itemTotalSeconds(it),0)+Math.round((words(nc.intro)+words(nc.lockout))/state.wpm*60)}
@@ -1290,7 +1299,7 @@ $("addArticle").onclick=()=>{if(searchActive())return;
    if(title&&!title.disabled){title.focus({preventScroll:true});title.select()}
  });
 };
-$("addCast").onclick=()=>{if(searchActive())return;state.newscasts.forEach(x=>{x.collapsed=true;x.editing=false;x.items.forEach(y=>y.editing=false)});let n=newCast();state.newscasts.unshift(n);state.activeNewscastId=n.id;render()};
+$("addCast").onclick=()=>{if(searchActive())return;state.newscasts.forEach(x=>{x.collapsed=true;x.editing=false;x.items.forEach(y=>y.editing=false)});let n=newCast();state.newscasts.unshift(n);state.activeNewscastId=n.id;render();$("castStack").closest(".newscasts-pane").scrollTop=0};
 $("collapseAll").innerHTML=ICON_COLLAPSE_ALL;
 $("collapseAll").onclick=()=>{state.articles.forEach(a=>a.collapsed=true);render()};
 function updateSearchModeUi(){
